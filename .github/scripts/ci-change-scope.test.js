@@ -17,7 +17,8 @@ test('only explicit user/agent docs, media and known site paths can omit full pr
     'agent_docs/evidence/observed-proof.md', 'README.md', 'CONTRIBUTING.md', 'docs/usage.md', 'docs/runbooks/release-rollback.md',
     'docs/a file\nwith tabs\t.md', 'assets/screenshots/01-discover.png',
     'assets/screenshots/pr75-changes-80x24-after.txt', 'assets/animations/g1-discover.gif',
-    'site/app.js', 'site/build.py', 'site/docs.html', 'site/styles.css', 'site/favicon.svg',
+    'site/app.js', 'site/build.py', 'site/docs.html', 'site/privacy.html',
+    'site/styles.css', 'site/favicon.svg',
     'site/robots.txt', 'site/sitemap.xml', 'site/index.html'];
   for (const path of paths) assert.equal(scope.classifyDiff(record(path)).fullProof, false, JSON.stringify(path));
   assert.equal(scope.classifyDiff(Buffer.concat(paths.map(path => record(path)))).fullProof, false);
