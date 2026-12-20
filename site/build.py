@@ -8,7 +8,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 OUTPUT = ROOT / "dist" / "skillview-site"
 
-PAGES = ("index.html", "docs.html", "styles.css", "app.js", "favicon.svg", "robots.txt", "sitemap.xml")
+HTML_PAGES = ("index.html", "docs.html", "privacy.html")
+PAGES = (*HTML_PAGES, "styles.css", "app.js", "favicon.svg", "robots.txt", "sitemap.xml")
 MEDIA = {
     '01-discover.png': ROOT / "assets" / "screenshots" / '01-discover.png',
     '02-preview.png': ROOT / "assets" / "screenshots" / '02-preview.png',
@@ -56,7 +57,7 @@ class LocalReferenceParser(HTMLParser):
                 self.references.add(value.split("#", 1)[0])
 
 
-for page in ("index.html", "docs.html"):
+for page in HTML_PAGES:
     parser = LocalReferenceParser()
     parser.feed((OUTPUT / page).read_text(encoding="utf-8"))
     for reference in parser.references:
