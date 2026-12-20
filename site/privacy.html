@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How SkillView uses GitHub account information and stores local diagnostic logs.">
+  <title>Privacy policy — SkillView</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="SkillView home"><span class="brand-mark" aria-hidden="true">✳</span><span>skill<span class="brand-light">view</span><span class="brand-dot">.</span></span></a>
+      <nav class="nav" aria-label="Main navigation"><a href="./">Home</a><a href="docs.html">Docs</a><a href="privacy.html" aria-current="page">Privacy</a></nav>
+    </header>
+    <main id="main">
+      <div class="section-wrap docs-hero">
+        <h1>Privacy policy</h1>
+        <p>This policy covers the SkillView standalone app, including the WinGet package, and the GitHub CLI extension.</p>
+      </div>
+      <div class="section-wrap docs-layout">
+        <aside class="docs-sidebar" aria-label="Privacy policy sections">
+          <a href="#account">GitHub account</a>
+          <a href="#logs">Diagnostic logs</a>
+          <a href="#sharing">Network requests and sharing</a>
+          <a href="#local">Local skill data</a>
+          <a href="#contact">Contact</a>
+        </aside>
+        <div class="docs-content">
+          <section id="account">
+            <h2>GitHub account information</h2>
+            <p>SkillView uses GitHub CLI (<code>gh</code>) for authentication and GitHub operations. It reads authentication status, including the active GitHub hostname and account name, to report whether GitHub operations are available and to show which account is active in Doctor. GitHub CLI manages sign-in and credential storage.</p>
+          </section>
+          <section id="logs">
+            <h2>Local diagnostic logs</h2>
+            <p>SkillView writes diagnostics to rotating files on your device for troubleshooting. Published versions 1.0.1 through 1.1.1 can record the active GitHub hostname and account name when checking authentication. Logs can also contain operation details, repository names and local paths, especially with debug logging enabled.</p>
+            <p>On Windows the usual log directory is <code>%LOCALAPPDATA%\SkillView\logs</code>. On macOS it is <code>~/Library/Caches/SkillView/logs</code>. On Linux it is <code>$XDG_CACHE_HOME/SkillView/logs</code>, falling back to <code>~/.cache/SkillView/logs</code> when that variable is unset. Doctor shows the actual location.</p>
+            <p>SkillView applies a 14-day retention window and a size limit when it rotates or trims its logs. Cleanup runs during use, so files can remain on disk until the app next trims them. Run <code>skillview doctor --clear-logs</code> or <code>gh skillview doctor --clear-logs</code> to delete existing log files.</p>
+          </section>
+          <section id="sharing">
+            <h2>Network requests and sharing</h2>
+            <p>SkillView does not automatically upload its diagnostic logs or send them to the maintainer. If you choose to share a log or Doctor output for support, review it first and remove any account names, paths or other private details.</p>
+            <p>GitHub operations such as searching for, previewing and installing skills run through GitHub CLI. Depending on the operation, <code>gh</code> may send search terms, repository details and authenticated requests to the configured GitHub host. GitHub CLI may also send its own telemetry according to its version and <a href="https://cli.github.com/manual/gh_help_environment">telemetry settings</a>. GitHub CLI and this GitHub Pages website are subject to GitHub’s <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a>.</p>
+          </section>
+          <section id="local">
+            <h2>Local skill data</h2>
+            <p>SkillView reads skill files and metadata in the locations it scans to show what is installed. When you use assisted maintenance, SkillView can also save local review, backup or recovery data. Clearing diagnostic logs is separate from managing saved maintenance data. See the <a href="docs.html#recover">recovery guide</a> for those controls.</p>
+          </section>
+          <section id="contact">
+            <h2>Contact</h2>
+            <p>For questions about this policy or SkillView’s data handling, contact the maintainer, <a href="https://kevinharder.com/">Kevin Harder</a>. Avoid including private information in public support requests.</p>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

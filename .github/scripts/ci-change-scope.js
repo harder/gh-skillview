@@ -5,7 +5,7 @@ const { TextDecoder } = require('node:util');
 
 const MAX_DIFF_BYTES = 1024 * 1024;
 const SITE_FILES = new Set([
-  'site/index.html', 'site/docs.html', 'site/styles.css', 'site/app.js',
+  'site/index.html', 'site/docs.html', 'site/privacy.html', 'site/styles.css', 'site/app.js',
   'site/favicon.svg', 'site/robots.txt', 'site/sitemap.xml', 'site/build.py',
 ]);
 
