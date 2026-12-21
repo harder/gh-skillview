@@ -73,12 +73,12 @@
       },
       "System.IO.Abstractions": {
         "type": "Direct",
-        "requested": "[23.0.0, )",
-        "resolved": "23.0.0",
-        "contentHash": "lMBdXRPdCL95QKrmhK7hthyF3CZblVcU1JBGjZyYpkGlw/Mnrw4GZeP6S4rzkm4oKpa4lUecNInKCLs8+6HI5Q==",
+        "requested": "[23.1.1, )",
+        "resolved": "23.1.1",
+        "contentHash": "/VPOsO7AtJc3Gxyvy9XS9XL0F3sZZ+jIwkcVtqWugzDQLCKeI3yJbXbZsKniN2N2TC2cYUQLTTaXNE8s0kKUhg==",
         "dependencies": {
-          "TestableIO.System.IO.Abstractions": "23.0.0",
-          "TestableIO.System.IO.Abstractions.Wrappers": "23.0.0"
+          "TestableIO.System.IO.Abstractions": "23.1.1",
+          "TestableIO.System.IO.Abstractions.Wrappers": "23.1.1"
         }
       },
       "Terminal.Gui": {
@@ -205,24 +205,24 @@
       },
       "TestableIO.System.IO.Abstractions": {
         "type": "Transitive",
-        "resolved": "23.0.0",
-        "contentHash": "xodhCNREe8aUgwqeN372r/CF6uOowyHfC5hgBIvs7Taax9p5v/z6PC8fA/weEDxZyJzzjxcpT8vf4xQdcq+2ug==",
+        "resolved": "23.1.1",
+        "contentHash": "Ott70FvlLUs7TShQNxMnRQuoeg6FDHzAj+xDYz/qkXRyqJfbJSg+ztwOsoYY2NeTd0cRGt/wv+Gjuz1SY+Loxw==",
         "dependencies": {
-          "Testably.Abstractions.FileSystem.Interface": "11.0.0"
+          "Testably.Abstractions.FileSystem.Interface": "11.1.0"
         }
       },
       "TestableIO.System.IO.Abstractions.Wrappers": {
         "type": "Transitive",
-        "resolved": "23.0.0",
-        "contentHash": "WfbIVmdi/Yh3eKLDzprsctUXziXVP60lPfPRrAFxR+YPT++yGpsgBsen0vC5N3HeXANCHP7xRukgn/kZcUqusg==",
+        "resolved": "23.1.1",
+        "contentHash": "JxCzAnfAUxLcv+D2sQmuhXlgTffEDrGhL+nUW6jiduvHTzdtAvv5oT4fH/8t9xc6JqGGj9WcF+Uj7OTNuxGyGQ==",
         "dependencies": {
-          "Testably.Abstractions.FileSystem.Interface": "11.0.0"
+          "Testably.Abstractions.FileSystem.Interface": "11.1.0"
         }
       },
       "Testably.Abstractions.FileSystem.Interface": {
         "type": "Transitive",
-        "resolved": "11.0.0",
-        "contentHash": "bHE3UgieMizRsrzHYsWOLGMVjDmy0yx1PTv4QMgoAi3GU+vw2tJZ/jR5woIZ6Et6H0Hvhwriv6XSgwoZV9bU0A=="
+        "resolved": "11.1.0",
+        "contentHash": "ijeocqwxQWPlcneMvPrPvKbVMTVtqwp3lAOZXuAtMGJFKmzFnFc7W02QsIi8bEZDkpK8ubTz7tLAoSaYVIo7Ng=="
       },
       "Wcwidth": {
         "type": "Transitive",
