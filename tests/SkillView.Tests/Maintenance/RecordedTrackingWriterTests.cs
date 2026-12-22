@@ -26,6 +26,18 @@ public sealed class RecordedTrackingWriterTests
     }
 
     [Fact]
+    public void RebindingPreservesTheInstalledRepositoryId()
+    {
+        const string source = "---\nname: demo\ndescription: Fixture\nmetadata:\n  github-repo-id: \"456\"\n  author: me\n---\nBody\n";
+        var (_, installed, _) = FrontMatterParser.Parse(source.Replace("\"456\"", "\"123\"", StringComparison.Ordinal));
+        var bound = RecordedTrackingWriter.Bind(source, installed);
+        var (_, parsed, valid) = FrontMatterParser.Parse(bound);
+        Assert.True(valid);
+        Assert.Equal("123", parsed.GetGithubRepositoryId());
+        Assert.Equal("me", parsed.Metadata["author"]);
+    }
+
+    [Fact]
     public void TrackedRebindingRetainsItsExactExistingSerialization()
     {
         const string source = "---\nname: demo\ndescription: Fixture\nmetadata: # authored header\n    author: 'Keep this' # authored\n---\nBody\n";

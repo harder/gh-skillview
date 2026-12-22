@@ -16,9 +16,9 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   regression. Failure diagnostics must retain the final native refusal reason.
 
 - Current package compatibility: SkillView is pinned to Terminal.Gui `2.5.1-develop.183`
-  and Terminal.Gui.Editor `2.5.8-develop.6`. Test projects use `Microsoft.NET.Test.Sdk` `18.12.0`, `xunit.v3`
-  `4.0.3`, and `xunit.runner.visualstudio` `4.0.1`. The compatible Microsoft Testing Platform
-  components are explicitly serviced at `2.5.3`, and test-only BCL async interfaces at `10.0.15`. If tests fail to compile on
+  and Terminal.Gui.Editor `2.5.8-develop.7`. Test projects use `Microsoft.NET.Test.Sdk` `18.13.0`, `xunit.v3`
+  `4.0.4`, and `xunit.runner.visualstudio` `4.0.2`. The compatible Microsoft Testing Platform
+  components are explicitly serviced at `2.5.3`, and test-only BCL async interfaces at `10.0.16`. If tests fail to compile on
   missing `TestContext`, rerun `dotnet restore` so stale xUnit 2.x assets are
   replaced. `tests/SkillView.Tests/Build/PackageReferenceTests.cs` and
   `CliDispatcherHelpTests.VersionFlag_IncludesTerminalGuiVersion` hardcode the
@@ -65,7 +65,9 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
 - The exact Terminal.Gui/Editor prerelease pair is an explicit maintainer-approved
   exception to the stable-only dependency default. Never float `develop` or select
   a preview by version order alone: the older `2.6.0-develop.61` is not the chosen
-  published stream. Preserve real-package Markdown partial/full styled-grid,
+  published stream. Stable Terminal.Gui `2.6.0` requires Microsoft.Extensions
+  `11.0.0` or newer, which conflicts with the current `10.0.16` servicing
+  graph. Preserve real-package Markdown partial/full styled-grid,
   Unicode, raw Editor document/selection/read-only, owned modal and teardown tests.
 - Current products use SDK `10.0.404` and runtime/AOT/linker `10.0.15`. Frozen
   native producers retain their own exact SDKs (`10.0.402` or `10.0.113`) and

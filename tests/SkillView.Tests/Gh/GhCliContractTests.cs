@@ -88,6 +88,51 @@ public class GhCliContractTests
     }
 
     [Fact]
+    public async Task GhInstall_BulkPinnedSkillsPreserveFilesAndRegistryRecords()
+    {
+        if (!ShouldRun) return;
+        var ghPath = GhPath();
+        Assert.NotNull(ghPath);
+        var root = Directory.CreateTempSubdirectory("skillview-bulk-install-contract-");
+        try
+        {
+            const string version = "v2.107.0";
+            var token = TestContext.Current.CancellationToken;
+            var logger = new Logger();
+            var environment = await AuthenticatedFixtureEnvironmentAsync(ghPath, root.FullName, logger);
+            var runner = new ProcessRunner(logger, environment: environment, defaultWorkingDirectory: root.FullName);
+            var destination = Path.Combine(root.FullName, "skills");
+            var install = await new GhSkillInstallService(runner, logger).InstallAsync(ghPath, "cli/cli", null,
+                new GhSkillInstallService.Options(Path: destination, Version: version, Pin: true, All: true), token);
+
+            Assert.True(install.Succeeded, install.ErrorMessage ?? install.StdErr);
+            Assert.True(install.ChildDrained);
+            Assert.NotEmpty(File.ReadAllText(Path.Combine(destination, "gh", "references", "auth.md")));
+            var scan = new SkillView.Inventory.LocalSkillScanner(logger).ScanWithCancellation(
+                [new SkillView.Inventory.Models.ScanRoot(destination, SkillView.Inventory.Models.Scope.Custom, null)], null, token);
+            var catalog = await new GhSkillListAdapter(runner, logger).CaptureAsync(ghPath,
+                directory: destination, cancellationToken: token);
+            Assert.True(catalog.Succeeded, catalog.Error);
+            var registry = SkillView.Maintenance.GhSharedLockGuard.ValidateCurrent(token, environment["HOME"]);
+            string[] names = ["gh", "gh-skill"];
+            Assert.Equal(names, scan.Select(skill => Path.GetFileName(skill.ResolvedPath)).Order(StringComparer.Ordinal));
+            Assert.Equal(names, catalog.Records.Select(record => record.Name).Order(StringComparer.Ordinal));
+            Assert.Equal(names, registry.Keys.Order(StringComparer.Ordinal));
+            foreach (var skill in scan)
+            {
+                var name = Path.GetFileName(skill.ResolvedPath);
+                Assert.Equal(version, skill.FrontMatter.PinnedRef);
+                Assert.Equal("https://github.com/cli/cli", skill.FrontMatter.Upstream);
+                Assert.Matches("^[a-f0-9]{40}$", skill.TreeSha ?? "");
+                Assert.Equal($"skills/{name}/SKILL.md", registry[name].SkillPath);
+                Assert.Equal(skill.TreeSha, registry[name].Tree);
+                Assert.Equal(version, registry[name].Pin);
+            }
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
+    [Fact]
     public async Task GhUpdate_SelectedPhysicalCopyChanges_OtherCopyAndLocalExtrasAreProtected()
     {
         if (!ShouldRun) return;

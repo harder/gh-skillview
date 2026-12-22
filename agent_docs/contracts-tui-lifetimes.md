@@ -499,7 +499,7 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   generation and exact G1 verification checks.
 
 - The current explicit preview pair is Terminal.Gui `2.5.1-develop.183` and Editor
-  `2.5.8-develop.6`; see the November dependency review. The package supplies
+  `2.5.8-develop.7`. The package supplies
   Markdown partial-redraw and output/timer fixes, but those do not replace
   app-owned cancellation, generation/session checks, started-modal completion or
   drain-before-dispose. New framework `InvokeAsync` adoption is a separate

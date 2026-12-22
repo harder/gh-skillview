@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using SkillView.Logging;
+using SkillView.Maintenance;
 using Xunit;
 
 namespace SkillView.Tests.Ui;
@@ -33,25 +35,40 @@ public sealed class PtyStartupTests
         Assert.True(File.Exists(binaryPath), $"Built binary not found: {binaryPath}");
 
         var root = Directory.CreateTempSubdirectory("skillview-pty-");
-        var homeDir = Path.Combine(root.FullName, "home");
-        Directory.CreateDirectory(homeDir);
+        var fixture = SkillUpdateCoordinator.CreateStagingEnvironment(root.FullName);
         var transcriptPath = Path.Combine(root.FullName, "typescript.out");
 
         var startInfo = new ProcessStartInfo
         {
             FileName = scriptPath,
+            WorkingDirectory = root.FullName,
             UseShellExecute = false,
             RedirectStandardInput = true,
             RedirectStandardError = true,
         };
         startInfo.ArgumentList.Add("-q");
-        startInfo.ArgumentList.Add(transcriptPath);
-        startInfo.ArgumentList.Add(binaryPath);
-        startInfo.ArgumentList.Add("--debug");
+        if (OperatingSystem.IsLinux())
+        {
+            // util-linux script takes a shell command and a separate transcript path.
+            startInfo.ArgumentList.Add("--return");
+            startInfo.ArgumentList.Add("--command");
+            startInfo.ArgumentList.Add("stty rows 40 cols 120; exec \"$SKILLVIEW_PTY_BINARY\" --debug");
+            startInfo.ArgumentList.Add(transcriptPath);
+            startInfo.Environment["SKILLVIEW_PTY_BINARY"] = binaryPath;
+        }
+        else
+        {
+            startInfo.ArgumentList.Add(transcriptPath);
+            startInfo.ArgumentList.Add(binaryPath);
+            startInfo.ArgumentList.Add("--debug");
+        }
 
-        var ghToken = ResolveGhToken();
-        startInfo.Environment["GH_TOKEN"] = ghToken;
-        startInfo.Environment["HOME"] = homeDir;
+        foreach (var (name, value) in fixture)
+            startInfo.Environment[name] = value;
+        foreach (var name in startInfo.Environment.Keys.Where(name => name.StartsWith("GIT_", StringComparison.OrdinalIgnoreCase)).ToArray())
+            startInfo.Environment.Remove(name);
+        startInfo.Environment["GIT_CONFIG_COUNT"] = "0";
+        startInfo.Environment["GH_TOKEN"] = ResolveGhToken();
         startInfo.Environment["TERM"] = "xterm-256color";
         startInfo.Environment["COLUMNS"] = "120";
         startInfo.Environment["LINES"] = "40";
@@ -67,7 +84,9 @@ public sealed class PtyStartupTests
 
         try
         {
-            var logDir = Path.Combine(homeDir, "Library", "Caches", "SkillView", "logs");
+            var cacheRoot = OperatingSystem.IsMacOS()
+                ? Path.Combine(fixture["HOME"], "Library", "Caches") : fixture["XDG_CACHE_HOME"];
+            var logDir = Path.Combine(cacheRoot, LogPaths.SubfolderName, LogPaths.LogsSubfolder);
             var ready = WaitFor(
                 timeout: TimeSpan.FromSeconds(15),
                 condition: () => HasStartupLog(logDir) && TranscriptShowsSearchView(transcriptPath),

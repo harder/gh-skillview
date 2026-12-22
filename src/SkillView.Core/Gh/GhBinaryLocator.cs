@@ -126,13 +126,15 @@ public sealed class GhBinaryLocator
 
     /// True when `version` parses and is at or above `MinimumVersion`. Unparseable
     /// or missing versions return false — callers should treat that as degraded.
-    public static bool SatisfiesMinimum(string? version)
+    public static bool SatisfiesMinimum(string? version) => SatisfiesVersion(version, MinimumVersion);
+
+    internal static bool SatisfiesVersion(string? version, SemVer minimum)
     {
         if (version is null) return false;
         version = version.Trim();
         var prerelease = version.IndexOf('-');
         var suffix = version.IndexOfAny(['+', ' ', '(']);
         var stable = prerelease < 0 || (suffix >= 0 && prerelease > suffix);
-        return stable && SemVer.TryParse(version, out var v) && v >= MinimumVersion;
+        return stable && SemVer.TryParse(version, out var v) && v >= minimum;
     }
 }
