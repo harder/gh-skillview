@@ -20,7 +20,7 @@ public sealed class PackageReferenceTests
         var text = ReadProjectFile("src", "SkillView.Core", "SkillView.Core.csproj");
 
         // Terminal.Gui.Editor must be present and paired with base Terminal.Gui.
-        Assert.Contains("""<TerminalGuiEditorVersion Condition="'$(TerminalGuiEditorVersion)' == ''">2.5.8-develop.6</TerminalGuiEditorVersion>""", text);
+        Assert.Contains("""<TerminalGuiEditorVersion Condition="'$(TerminalGuiEditorVersion)' == ''">2.5.8-develop.7</TerminalGuiEditorVersion>""", text);
         Assert.Contains("""<PackageReference Include="Terminal.Gui.Editor" Version="$(TerminalGuiEditorVersion)" />""", text);
     }
 
