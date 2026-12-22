@@ -428,9 +428,13 @@ class ProofAndWorkflowGuards(unittest.TestCase):
         self.assertEqual(restored.count(scheduling), 1)
         restored = restored.replace(scheduling, '      # Keep the original four-runner/API ceiling; schedule expensive Windows families first.\n      max-parallel: 4\n')
         # The reviewed current gh host changes independently of the frozen proof bodies.
-        current_gh = "          python tests/native/prepare-gh-proof-tool.py --version 2.105.0 --rid '${{ matrix.rid }}' --output \".ci-native/gh-current\"\n"
+        current_gh = "          python tests/native/prepare-gh-proof-tool.py --version 2.108.0 --rid '${{ matrix.rid }}' --output \".ci-native/gh-current\"\n"
         self.assertEqual(restored.count(current_gh), 1)
-        restored = restored.replace(current_gh, current_gh.replace('2.105.0', '2.103.3'))
+        restored = restored.replace(current_gh, current_gh.replace('2.108.0', '2.103.3'))
+        # Normalize the reviewed dependency-review action pin outside the native proof jobs.
+        dependency_review = '        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1\n'
+        self.assertEqual(restored.count(dependency_review), 1)
+        restored = restored.replace(dependency_review, '        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0\n')
         self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), BASE_HASHES['.github/workflows/ci.yml'])
         native = text.split('  aot-proof:\n', 1)[1].split('  aot-smoke:\n', 1)[0]
         self.assertEqual(native.count('          - rid: '), 12)

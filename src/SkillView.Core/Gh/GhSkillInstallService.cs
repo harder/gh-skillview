@@ -61,6 +61,13 @@ public sealed class GhSkillInstallService
             options = options with { WorkingDirectory = System.IO.Path.GetFullPath(options.WorkingDirectory ?? _runner.EffectiveWorkingDirectory) };
             args = BuildArgs(repo, skillName, options);
             var mutates = options.All || !string.IsNullOrEmpty(skillName);
+            if (mutates && string.IsNullOrEmpty(options.Path)
+                && options.Agents?.Any(agent => string.Equals(agent, "wp-studio", StringComparison.OrdinalIgnoreCase)) == true)
+            {
+                var version = await new GhBinaryLocator(_runner, _logger).GetVersionAsync(ghPath, cancellationToken).ConfigureAwait(false);
+                if (!GhBinaryLocator.SatisfiesVersion(version, new(2, 106, 1)))
+                    throw new IOException("The WordPress Studio install destination requires GitHub CLI 2.106.1 or newer.");
+            }
             var destinations = mutates ? await GhPlacementCatalog.DestinationsAsync(options, _runner, cancellationToken).ConfigureAwait(false) : [];
             if (options.ReviewedDestinations is { } reviewed && (!destinations.SequenceEqual(reviewed, StringComparer.Ordinal)
                 || options.ReviewedContext != InstallNavigationEvidence.Context(_runner)))

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using SkillView.Inventory.Models;
 using SkillView.Subprocess;
@@ -34,6 +35,24 @@ internal sealed class GhRevisionResolver
         return payload with { StdOut = result.StdOut, StdErr = result.StdErr };
     }
     internal GhRevisionResolver(Func<string, CancellationToken, Task<GhApiPayload>> request) => this.request = request;
+
+    internal async Task VerifyRepositoryIdentityAsync(string repositoryUrl, string? recordedId, CancellationToken token)
+    {
+        if (recordedId is null) return;
+        if (!long.TryParse(recordedId, NumberStyles.None, CultureInfo.InvariantCulture, out var expected) || expected <= 0)
+            throw new IOException("Recorded GitHub repository ID is invalid.");
+        var repository = Repository(repositoryUrl);
+        try
+        {
+            using var document = JsonDocument.Parse(await Get($"repos/{repository}", token).ConfigureAwait(false));
+            if (document.RootElement.TryGetProperty("id", out var value) && value.ValueKind == JsonValueKind.Number
+                && value.TryGetInt64(out var actual) && actual == expected)
+                return;
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException)
+        { throw new IOException("GitHub repository identity response is malformed.", ex); }
+        throw new IOException($"GitHub repository identity for {repository} does not match the recorded installation.");
+    }
 
     internal Task<ResolvedSkillRevision> ResolveLatestAsync(string repositoryUrl, string? sourcePath, CancellationToken token) =>
         ResolveAsync(repositoryUrl, sourcePath, null, token);

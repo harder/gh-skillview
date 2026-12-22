@@ -98,12 +98,13 @@ public sealed partial class SkillUpdateCoordinator(
                         || (!SecureRemovalBackend.TryCanonicalizePath(observedPath, out var observedCanonical, out _)
                             || !PathIdentity.Equals(observedCanonical, identity.Directory.Identity.CanonicalPath)))
                         throw new IOException("gh cannot express this exact physical target without affecting another installation.");
-                    before = PayloadSnapshot.Capture(target.ResolvedPath, cancellationToken);
+                    before = PayloadSnapshot.CaptureForGhUpdate(target.ResolvedPath, cancellationToken);
                     if (before.FrontMatter is not { } currentMetadata || currentMetadata.Diagnostics.Length != 0
                         || currentMetadata.Upstream != target.FrontMatter.Upstream
                         || currentMetadata.GithubRef != target.FrontMatter.GithubRef
                         || currentMetadata.GithubTreeSha != target.FrontMatter.GithubTreeSha
                         || currentMetadata.GithubPath != target.FrontMatter.GithubPath
+                        || currentMetadata.GetGithubRepositoryId() != target.FrontMatter.GetGithubRepositoryId()
                         || currentMetadata.PinnedRef != target.FrontMatter.PinnedRef)
                         throw new IOException("Selected tracking metadata changed or is invalid; refresh and review again.");
                     if (!options.DryRun)
@@ -121,6 +122,8 @@ public sealed partial class SkillUpdateCoordinator(
                             || sourceUri.AbsolutePath.Trim('/').Split('/').Length != 2
                             || sourceUri.UserInfo.Length != 0 || sourceUri.Query.Length != 0 || sourceUri.Fragment.Length != 0)
                             throw new IOException("Recorded source is unsupported or ambiguous; no source is guessed from the name.");
+                        var resolver = new GhRevisionResolver(sourceRunner ?? updater.Runner, ghPath);
+                        await resolver.VerifyRepositoryIdentityAsync(repository, currentMetadata.GetGithubRepositoryId(), cancellationToken).ConfigureAwait(false);
                         staging = Path.Combine(Path.GetTempPath(), "skillview-update-stage-" + Guid.NewGuid().ToString("N"));
                         using var stagingAuthority = NativeStateDirectory.OpenOrCreate(staging, [parent], cancellationToken);
                         using var stagingWriter = stagingAuthority.OpenFile("writer.lock", true, cancellationToken);
@@ -156,7 +159,7 @@ public sealed partial class SkillUpdateCoordinator(
                         var stagedPaths = Directory.EnumerateDirectories(refDestination).Take(2).ToArray();
                         if (stagedPaths.Length != 1) throw new IOException("Recorded source did not materialize one exact skill.");
                         var stagedPath = stagedPaths[0];
-                        var basePayload = PayloadSnapshot.Capture(stagedPath, cancellationToken);
+                        var basePayload = PayloadSnapshot.CaptureForGhUpdate(stagedPath, cancellationToken);
                         var frontMatter = basePayload.FrontMatter;
                         if (frontMatter is null || frontMatter.GithubTreeSha != target.FrontMatter.GithubTreeSha
                             || (sourcePath is not null && frontMatter.GithubPath != sourcePath))
@@ -181,7 +184,7 @@ public sealed partial class SkillUpdateCoordinator(
                             if (!import.Succeeded) throw new GhSourceRequestException($"Cannot materialize recorded tree: {import.ErrorMessage}", import.StdOut, import.StdErr);
                             var basePaths = Directory.EnumerateDirectories(materialized).Take(2).ToArray();
                             if (basePaths.Length != 1) throw new IOException("Recorded tree did not materialize one exact skill.");
-                            basePayload = PayloadSnapshot.Capture(basePaths[0], cancellationToken);
+                            basePayload = PayloadSnapshot.CaptureForGhUpdate(basePaths[0], cancellationToken);
                         }
                         var changes = PayloadSnapshot.Differences(basePayload, before);
                         if (changes.Length != 0)

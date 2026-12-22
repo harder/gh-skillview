@@ -87,7 +87,7 @@ class NativeProofInputsTests(unittest.TestCase):
         for relative in ('dist/app/skillview', 'dist/ext/gh-skillview',
                          'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof.dll'):
             self.write(relative, relative).chmod(0o755)
-        for version, name in [('2.102.0', 'minimum'), ('2.105.0', 'current')]:
+        for version, name in [('2.102.0', 'minimum'), ('2.108.0', 'current')]:
             binary = self.write('.ci-native/gh-' + name + '/gh', version)
             binary.chmod(0o755)
             native.write_json(binary.parent / 'source.json', dict(version=version, rid='linux-x64',
