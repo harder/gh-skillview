@@ -236,7 +236,7 @@ def main(argv=None):
         for name in ('app', 'extension'):
             project = PROJECTS[name]
             flags = ['-r', rid] if args.aot else ['-p:SelfContained=false', '-p:UseDefaultPublishRuntimeIdentifier=false']
-            destination = output / name if args.aot else ROOT / Path(project).parent / 'bin/Release/net10.0'
+            destination = output / name if args.aot else ROOT / Path(project).parent / 'bin/Release/net11.0'
             binary = destination / (('skillview' if name == 'app' else 'gh-skillview') + suffix)
             if args.aot:
                 # Match CI: publish restores with RuntimeIdentifier while keeping

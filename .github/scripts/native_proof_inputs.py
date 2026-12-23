@@ -432,7 +432,7 @@ def input_files(rid):
     ext = '.exe' if rid.startswith('win-') else ''
     paths = [ROOT / ('dist/app/skillview' + ext), ROOT / ('dist/ext/gh-skillview' + ext)]
     for directory in ('.ci-native/baselines', '.ci-native/frozen-audits', '.ci-native/gh-minimum', '.ci-native/gh-current',
-                      'tests/SkillView.MaintenanceProof/bin/Release/net10.0'):
+                      'tests/SkillView.MaintenanceProof/bin/Release/net11.0'):
         parent = ROOT / directory
         if not parent.is_dir() or parent.is_symlink():
             raise ValueError('Missing regular native tool directory: ' + directory)
@@ -511,7 +511,7 @@ def safe_member(name):
     path = PurePosixPath(name)
     return (not path.is_absolute() and '..' not in path.parts and '\\' not in name and ':' not in name
             and str(path) == name and (name.startswith('.ci-native/') or name.startswith('dist/app/')
-                or name.startswith('dist/ext/') or name.startswith('tests/SkillView.MaintenanceProof/bin/Release/net10.0/')))
+                or name.startswith('dist/ext/') or name.startswith('tests/SkillView.MaintenanceProof/bin/Release/net11.0/')))
 
 
 def stage(rid, shard):

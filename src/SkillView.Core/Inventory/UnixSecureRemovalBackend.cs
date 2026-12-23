@@ -56,6 +56,7 @@ internal sealed partial class UnixSecureRemovalBackend : ISecureRemovalBackend
         using var native = new SafeUnixHandle(descriptor);
         var identity = ReadStat(native, buffer.Pointer);
         if (identity.FileType != 0x8000) throw new IOException("payload entry is not a regular file");
+        MakeVerifiedRegularFileBlocking(native, CancellationToken.None);
         unixMode = (int)(identity.Mode & 0xFFF);
         var handle = new SafeFileHandle(new IntPtr(descriptor), ownsHandle: true);
         native.SetHandleAsInvalid();
@@ -172,6 +173,7 @@ internal sealed partial class UnixSecureRemovalBackend : ISecureRemovalBackend
                     using var child = OpenPayloadFile(current.Frame.Directory, entry.Value.Name);
                     var opened = ReadStat(child, buffer.Pointer);
                     if (!Matches(before, opened)) throw new IOException("payload file changed before open");
+                    MakeVerifiedRegularFileBlocking(child, token);
                     var duplicate = DupWithRetry(child.FileDescriptor);
                     if (duplicate < 0) throw new IOException("duplicate payload handle failed");
                     using var stream = new FileStream(new SafeFileHandle(new IntPtr(duplicate), ownsHandle: true), FileAccess.Read);
@@ -202,6 +204,7 @@ internal sealed partial class UnixSecureRemovalBackend : ISecureRemovalBackend
                     using var file = OpenPayloadFile(heldParent, parts[^1]);
                     if (!Matches(observation.Identity, ReadStat(file, buffer.Pointer)))
                         throw new IOException("payload file changed before completion verification");
+                    MakeVerifiedRegularFileBlocking(file, token);
                     var duplicate = DupWithRetry(file.FileDescriptor);
                     if (duplicate < 0) throw new IOException("duplicate payload file failed");
                     using var stream = new FileStream(new SafeFileHandle(new IntPtr(duplicate), ownsHandle: true), FileAccess.Read);
@@ -225,6 +228,27 @@ internal sealed partial class UnixSecureRemovalBackend : ISecureRemovalBackend
             return new NativePayloadRoot(ToSecureIdentity(rootBefore, canonical), (int)(rootBefore.Mode & 0xFFF));
         }
         finally { while (frames.Count > 0) frames.Pop().Frame.Dispose(); }
+    }
+
+    // Keep O_NONBLOCK during open so an unexpected FIFO cannot block admission.
+    // Only clear it after validating the type and identity of the owned handle.
+    private static void MakeVerifiedRegularFileBlocking(SafeUnixHandle handle, CancellationToken token)
+    {
+        if (!OperatingSystem.IsLinux()) return;
+        const int getFileStatus = 3;
+        const int setFileStatus = 4;
+        var flags = RetryOnInterrupted(() =>
+        {
+            token.ThrowIfCancellationRequested();
+            return UnixNative.fcntl_linux(handle.FileDescriptor, getFileStatus, 0);
+        });
+        if (flags < 0) throw new IOException(LastError("read verified regular file status failed"));
+        if ((flags & LinuxOpenFlags.NonBlocking) != 0 && RetryOnInterrupted(() =>
+        {
+            token.ThrowIfCancellationRequested();
+            return UnixNative.fcntl_linux(handle.FileDescriptor, setFileStatus, flags & ~LinuxOpenFlags.NonBlocking);
+        }) != 0)
+            throw new IOException(LastError("set verified regular file status failed"));
     }
 
     private static SafeUnixHandle OpenPayloadFile(SafeUnixHandle directory, string name)
@@ -1611,7 +1635,7 @@ internal sealed partial class UnixSecureRemovalBackend : ISecureRemovalBackend
             descriptor,
             static value => OperatingSystem.IsMacOS()
                 ? UnixNative.fcntl_duplicate_macos(value, 67, 0, 0, 0, 0, 0, 0, 0)
-                : UnixNative.fcntl_duplicate_linux(value, 1030, 0));
+                : UnixNative.fcntl_linux(value, 1030, 0));
     }
 
     private static int FGetAttrListWithRetry(
@@ -1964,7 +1988,7 @@ internal sealed partial class UnixSecureRemovalBackend : ISecureRemovalBackend
         // F_DUPFD_CLOEXEC sets close-on-exec atomically with duplication. Plain
         // dup followed by F_SETFD would leave an inheritance race with exec.
         [DllImport("libc", EntryPoint = "fcntl", SetLastError = true)]
-        internal static extern int fcntl_duplicate_linux(int descriptor, int command, int minimum);
+        internal static extern int fcntl_linux(int descriptor, int command, int value);
 
         // Darwin ARM64 puts variadic arguments on the stack. Fill the remaining
         // six integer argument registers so the minimum descriptor is stacked.

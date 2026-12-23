@@ -121,7 +121,7 @@ public class CliDispatcherHelpTests
 
         Assert.Equal(ExitCodes.Success, exitCode);
         Assert.Contains("Terminal.Gui", stdout, StringComparison.Ordinal);
-        Assert.Contains("2.5.1-develop.183", stdout, StringComparison.Ordinal);
+        Assert.Contains("2.6.0", stdout, StringComparison.Ordinal);
     }
 
     [Fact]

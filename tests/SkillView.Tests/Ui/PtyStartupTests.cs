@@ -224,14 +224,14 @@ public sealed class PtyStartupTests
         var repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
         foreach (var rid in CandidateRids())
         {
-            var path = Path.Combine(repoRoot, "src", "SkillView.App", "bin", "Debug", "net10.0", rid, "skillview");
+            var path = Path.Combine(repoRoot, "src", "SkillView.App", "bin", "Debug", "net11.0", rid, "skillview");
             if (File.Exists(path))
             {
                 return path;
             }
         }
 
-        return Path.Combine(repoRoot, "src", "SkillView.App", "bin", "Debug", "net10.0", CandidateRids().First(), "skillview");
+        return Path.Combine(repoRoot, "src", "SkillView.App", "bin", "Debug", "net11.0", CandidateRids().First(), "skillview");
     }
 
     private static IEnumerable<string> CandidateRids()

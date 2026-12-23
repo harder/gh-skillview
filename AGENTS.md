@@ -1,6 +1,6 @@
 # AGENTS.md
 
-SkillView is a .NET 10 / Terminal.Gui v2 TUI and CLI for finding, inspecting,
+SkillView is a .NET 11 / Terminal.Gui v2 TUI and CLI for finding, inspecting,
 installing, updating and cleaning up `gh skill` skills. Keep ordinary terminal
 workflows understandable. The former all-21 maintenance goal is retired; deferred
 features are context, not an implementation backlog. Work only on the user's
@@ -55,8 +55,8 @@ subsystem rules in these guides; keep this root file short. The
 
 ## Build and verification
 
-- Keep .NET runtime/AOT at **10.0.15** and the SDK selected by `global.json`
-  (**10.0.404**, roll-forward disabled). SDK changes require intentional lock-file
+- Keep .NET runtime/AOT at **11.0.1** and the SDK selected by `global.json`
+  (**11.0.101**, roll-forward disabled). SDK changes require intentional lock-file
   regeneration because compiler/linker package versions come from the SDK.
 - All six projects commit NuGet locks covering the four supported native RIDs.
   Use `dotnet restore --locked-mode`. Dependency changes require intentional

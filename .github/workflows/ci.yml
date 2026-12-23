@@ -148,7 +148,7 @@ jobs:
             | tee dist/linux-live-link/native-tests.log
           python3 tests/native/prove-linux-link-hidden-attributes.py \
             --dotnet "$(command -v dotnet)" \
-            --proof tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof.dll \
+            --proof tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof.dll \
             --output dist/linux-live-link/hidden-attribute-proof.json
       - name: Retain Linux live link evidence
         if: always() && runner.os == 'Linux'
@@ -440,8 +440,8 @@ jobs:
         if: matrix.shard == 'inspection-unpin'
         shell: bash
         run: |
-          python tests/native/prove-retained-retirement.py --app 'dist/app/skillview${{ matrix.ext }}' --proof 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --output dist/retirement-app-proof.json
-          python tests/native/prove-retained-retirement.py --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --output dist/retirement-extension-proof.json
+          python tests/native/prove-retained-retirement.py --app 'dist/app/skillview${{ matrix.ext }}' --proof 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --output dist/retirement-app-proof.json
+          python tests/native/prove-retained-retirement.py --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --output dist/retirement-extension-proof.json
       - name: Observe API budget before 01
         if: matrix.shard == 'owners'
         continue-on-error: true
@@ -663,8 +663,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           proof_gh_path="$(command -v gh)"
-          python tests/native/prove-shared-revision-update.py --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_path" --output dist/shared-owner-app-proof.json
-          python tests/native/prove-shared-revision-update.py --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_path" --output dist/shared-owner-extension-proof.json
+          python tests/native/prove-shared-revision-update.py --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_path" --output dist/shared-owner-app-proof.json
+          python tests/native/prove-shared-revision-update.py --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_path" --output dist/shared-owner-extension-proof.json
       - name: Observe API budget after 07
         if: always() && (matrix.shard == 'owners') && steps.api_primary_07.outcome != 'skipped'
         continue-on-error: true
@@ -688,8 +688,8 @@ jobs:
         run: |
           set -euo pipefail
           proof_gh_path="$(command -v gh)"
-          python tests/native/prove-shared-revision-update.py --merged --old-app "$SKILLVIEW_REVIEWED_MERGE_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_REVIEWED_MERGE_CHECKOUT" --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_path" --output dist/shared-local-merge-app-proof.json
-          python tests/native/prove-shared-revision-update.py --merged --old-app "$SKILLVIEW_REVIEWED_MERGE_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_REVIEWED_MERGE_CHECKOUT" --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_path" --output dist/shared-local-merge-extension-proof.json
+          python tests/native/prove-shared-revision-update.py --merged --old-app "$SKILLVIEW_REVIEWED_MERGE_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_REVIEWED_MERGE_CHECKOUT" --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_path" --output dist/shared-local-merge-app-proof.json
+          python tests/native/prove-shared-revision-update.py --merged --old-app "$SKILLVIEW_REVIEWED_MERGE_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_REVIEWED_MERGE_CHECKOUT" --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_path" --output dist/shared-local-merge-extension-proof.json
       - name: Observe API budget after 08
         if: always() && (matrix.shard == 'owners' && (runner.os != 'Linux')) && steps.api_primary_08.outcome != 'skipped'
         continue-on-error: true
@@ -721,8 +721,8 @@ jobs:
               python tests/native/prove-shared-revision-update.py --unpin-only "$@"
             fi
           }
-          prove_unpin --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_minimum" --gh "$proof_gh_current" --output dist/unpin-app-proof.json
-          prove_unpin --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_minimum" --gh "$proof_gh_current" --output dist/unpin-extension-proof.json
+          prove_unpin --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_minimum" --gh "$proof_gh_current" --output dist/unpin-app-proof.json
+          prove_unpin --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_minimum" --gh "$proof_gh_current" --output dist/unpin-extension-proof.json
       - name: Observe API budget after 09
         if: always() && (matrix.shard == 'inspection-unpin') && steps.api_primary_09.outcome != 'skipped'
         continue-on-error: true
@@ -745,8 +745,8 @@ jobs:
               python tests/native/prove-local-reimport.py "$@"
             fi
           }
-          prove_reimport --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_minimum" --gh "$proof_gh_current" --output dist/local-reimport-app-proof.json
-          prove_reimport --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_minimum" --gh "$proof_gh_current" --output dist/local-reimport-extension-proof.json
+          prove_reimport --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_minimum" --gh "$proof_gh_current" --output dist/local-reimport-app-proof.json
+          prove_reimport --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_minimum" --gh "$proof_gh_current" --output dist/local-reimport-extension-proof.json
           prove_old_unpin() {
             if [ '${{ matrix.rid }}' = linux-x64 ]; then
               python tests/native/prove-old-native-unpin.py --expect-metadata-refusal CAP_SYS_ADMIN "$@"
@@ -754,8 +754,8 @@ jobs:
               python tests/native/prove-old-native-unpin.py "$@"
             fi
           }
-          prove_old_unpin --old-app "$SKILLVIEW_UNPIN_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_UNPIN_CHECKOUT" --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_current" --kill-boundary retain-moved --output dist/old-native-unpin-app-proof.json
-          prove_old_unpin --old-app "$SKILLVIEW_UNPIN_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_UNPIN_CHECKOUT" --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_current" --kill-boundary install-moved --output dist/old-native-unpin-extension-proof.json
+          prove_old_unpin --old-app "$SKILLVIEW_UNPIN_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_UNPIN_CHECKOUT" --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_current" --kill-boundary retain-moved --output dist/old-native-unpin-app-proof.json
+          prove_old_unpin --old-app "$SKILLVIEW_UNPIN_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_UNPIN_CHECKOUT" --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_current" --kill-boundary install-moved --output dist/old-native-unpin-extension-proof.json
       - name: Prove privileged Linux local reimport on private tmpfs
         id: native_check_10
         if: matrix.shard == 'sources' && (matrix.rid == 'linux-x64')
@@ -767,7 +767,7 @@ jobs:
             proof_boundary=retain-moved
             if [ "$proof_name" = ext ]; then proof_boundary=install-moved; fi
             python3 tests/native/run-local-merge-disk-full-docker.py --local-reimport \
-              --app "dist/$host" --proof-host-dir tests/SkillView.MaintenanceProof/bin/Release/net10.0 \
+              --app "dist/$host" --proof-host-dir tests/SkillView.MaintenanceProof/bin/Release/net11.0 \
               --gh ".ci-native/gh-current/gh" --extra-gh ".ci-native/gh-minimum/gh" \
               --legacy-app "$SKILLVIEW_UNPIN_CHECKOUT/dist/app/skillview" --legacy-checkout "$SKILLVIEW_UNPIN_CHECKOUT" --legacy-kill-boundary "$proof_boundary" \
               --output "dist/local-reimport-privileged-$proof_name-proof" --platform linux/amd64
@@ -798,7 +798,7 @@ jobs:
             proof_name="${host%%/*}"
             prove_registry --app "dist/$host${{ matrix.ext }}" \
               --gh ".ci-native/gh-minimum/gh${{ matrix.ext }}" --gh ".ci-native/gh-registry-current/gh${{ matrix.ext }}" \
-              --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' \
+              --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' \
               --old-app "$SKILLVIEW_SOURCE_SWITCH_CHECKOUT/dist/app/skillview${{ matrix.ext }}" \
               --output "dist/registry-restore-$proof_name-proof.json"
           done
@@ -828,7 +828,7 @@ jobs:
             proof_name="${host%%/*}"
             python tests/native/run-registry-recorded-restore-docker.py --app "dist/$host" \
               --gh '.ci-native/gh-minimum/gh' --gh '.ci-native/gh-registry-current/gh' \
-              --proof-host tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof \
+              --proof-host tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof \
               --old-app "$SKILLVIEW_SOURCE_SWITCH_CHECKOUT/dist/app/skillview" \
               --output "dist/registry-restore-privileged-$proof_name-proof"
           done
@@ -857,7 +857,7 @@ jobs:
           for host in app/skillview ext/gh-skillview; do
             proof_name="${host%%/*}"
             python tests/native/prove-registry-recorded-retirement.py --app "dist/$host${{ matrix.ext }}" \
-              --proof 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' \
+              --proof 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' \
               --gh '.ci-native/gh-minimum/gh${{ matrix.ext }}' --output "dist/registry-retirement-$proof_name-proof.json"
           done
       - name: Observe API budget after 12
@@ -886,7 +886,7 @@ jobs:
             proof_name="${host%%/*}"
             python tests/native/run-registry-recorded-restore-docker.py --retirement --app "dist/$host" \
               --gh '.ci-native/gh-minimum/gh' \
-              --proof-host tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof \
+              --proof-host tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof \
               --output "dist/registry-retirement-privileged-$proof_name-proof"
           done
       - name: Observe API budget after 13
@@ -929,12 +929,12 @@ jobs:
               python tests/native/prove-old-native-reimport.py "$@"
             fi
           }
-          prove_switch --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_minimum" --gh "$proof_gh_current" --output dist/local-source-switch-app-proof.json
-          prove_switch --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_minimum" --gh "$proof_gh_current" --output dist/local-source-switch-extension-proof.json
-          prove_legacy --old-app "$SKILLVIEW_REIMPORT_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_REIMPORT_CHECKOUT" --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_current" --kill-boundary retain-moved --output dist/old-native-reimport-app-proof.json
-          prove_legacy --old-app "$SKILLVIEW_REIMPORT_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_REIMPORT_CHECKOUT" --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_current" --kill-boundary install-moved --output dist/old-native-reimport-extension-proof.json
-          prove_legacy --legacy-schema 6 --old-app "$SKILLVIEW_SOURCE_SWITCH_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_SOURCE_SWITCH_CHECKOUT" --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_current" --kill-boundary retain-moved --output dist/old-native-source-switch-app-proof.json
-          prove_legacy --legacy-schema 6 --old-app "$SKILLVIEW_SOURCE_SWITCH_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_SOURCE_SWITCH_CHECKOUT" --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_current" --kill-boundary install-moved --output dist/old-native-source-switch-extension-proof.json
+          prove_switch --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_minimum" --gh "$proof_gh_current" --output dist/local-source-switch-app-proof.json
+          prove_switch --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_minimum" --gh "$proof_gh_current" --output dist/local-source-switch-extension-proof.json
+          prove_legacy --old-app "$SKILLVIEW_REIMPORT_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_REIMPORT_CHECKOUT" --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_current" --kill-boundary retain-moved --output dist/old-native-reimport-app-proof.json
+          prove_legacy --old-app "$SKILLVIEW_REIMPORT_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_REIMPORT_CHECKOUT" --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_current" --kill-boundary install-moved --output dist/old-native-reimport-extension-proof.json
+          prove_legacy --legacy-schema 6 --old-app "$SKILLVIEW_SOURCE_SWITCH_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_SOURCE_SWITCH_CHECKOUT" --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_current" --kill-boundary retain-moved --output dist/old-native-source-switch-app-proof.json
+          prove_legacy --legacy-schema 6 --old-app "$SKILLVIEW_SOURCE_SWITCH_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_SOURCE_SWITCH_CHECKOUT" --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_current" --kill-boundary install-moved --output dist/old-native-source-switch-extension-proof.json
       - name: Prove privileged Linux source switching on the private container root
         id: native_check_12
         if: matrix.shard == 'sources' && (matrix.rid == 'linux-x64')
@@ -946,7 +946,7 @@ jobs:
             proof_boundary=retain-moved
             if [ "$proof_name" = ext ]; then proof_boundary=install-moved; fi
             python3 tests/native/run-local-source-switch-docker.py \
-              --app "dist/$host" --proof-host-dir tests/SkillView.MaintenanceProof/bin/Release/net10.0 \
+              --app "dist/$host" --proof-host-dir tests/SkillView.MaintenanceProof/bin/Release/net11.0 \
               --gh ".ci-native/gh-current/gh" --extra-gh ".ci-native/gh-minimum/gh" \
               --legacy-app "$SKILLVIEW_REIMPORT_CHECKOUT/dist/app/skillview" --legacy-checkout "$SKILLVIEW_REIMPORT_CHECKOUT" --legacy-kill-boundary "$proof_boundary" \
               --source-switch-legacy-app "$SKILLVIEW_SOURCE_SWITCH_CHECKOUT/dist/app/skillview" --source-switch-legacy-checkout "$SKILLVIEW_SOURCE_SWITCH_CHECKOUT" \
@@ -984,8 +984,8 @@ jobs:
               python tests/native/prove-old-native-plans.py "$@"
             fi
           }
-          prove_legacy --old-app "$SKILLVIEW_LEGACY_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_LEGACY_CHECKOUT" --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_current" --kill-boundary retain-moved --output dist/old-native-app-proof.json
-          prove_legacy --old-app "$SKILLVIEW_LEGACY_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_LEGACY_CHECKOUT" --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_current" --kill-boundary install-moved --output dist/old-native-extension-proof.json
+          prove_legacy --old-app "$SKILLVIEW_LEGACY_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_LEGACY_CHECKOUT" --app 'dist/app/skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_current" --kill-boundary retain-moved --output dist/old-native-app-proof.json
+          prove_legacy --old-app "$SKILLVIEW_LEGACY_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_LEGACY_CHECKOUT" --app 'dist/ext/gh-skillview${{ matrix.ext }}' --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' --gh "$proof_gh_current" --kill-boundary install-moved --output dist/old-native-extension-proof.json
       - name: Observe API budget after 14
         if: always() && (matrix.shard == 'sources') && steps.api_primary_14.outcome != 'skipped'
         continue-on-error: true
@@ -1013,7 +1013,7 @@ jobs:
             proof_boundary=retain-moved
             if [ "$proof_name" = ext ]; then proof_boundary=install-moved; fi
             python3 tests/native/run-local-merge-disk-full-docker.py --unpin-only \
-              --app "dist/$host" --proof-host-dir tests/SkillView.MaintenanceProof/bin/Release/net10.0 \
+              --app "dist/$host" --proof-host-dir tests/SkillView.MaintenanceProof/bin/Release/net11.0 \
               --gh ".ci-native/gh-current/gh" --extra-gh ".ci-native/gh-minimum/gh" \
               --legacy-app "$SKILLVIEW_LEGACY_CHECKOUT/dist/app/skillview" --legacy-checkout "$SKILLVIEW_LEGACY_CHECKOUT" --legacy-kill-boundary "$proof_boundary" \
               --output "dist/unpin-privileged-$proof_name-proof" --platform linux/amd64
@@ -1075,7 +1075,7 @@ jobs:
           proof_gh_path="$(command -v gh)"
           for boundary in retain-moved install-moved displace-moved restore-moved; do
             python tests/native/prove-local-merge-update.py --old-app "$SKILLVIEW_REVIEWED_MERGE_CHECKOUT/dist/app/skillview${{ matrix.ext }}" --old-checkout "$SKILLVIEW_REVIEWED_MERGE_CHECKOUT" --app 'dist/app/skillview${{ matrix.ext }}' --gh "$proof_gh_path" --resolved \
-              --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net10.0/SkillView.MaintenanceProof${{ matrix.ext }}' \
+              --proof-host 'tests/SkillView.MaintenanceProof/bin/Release/net11.0/SkillView.MaintenanceProof${{ matrix.ext }}' \
               --kill-boundary "$boundary" --output "dist/local-merge-killed-${boundary}-proof.json"
           done
       - name: Observe API budget after 17
@@ -1103,7 +1103,7 @@ jobs:
           proof_gh_path="$(command -v gh)"
           python3 tests/native/run-local-merge-disk-full-docker.py \
             --app dist/app/skillview \
-            --proof-host-dir tests/SkillView.MaintenanceProof/bin/Release/net10.0 \
+            --proof-host-dir tests/SkillView.MaintenanceProof/bin/Release/net11.0 \
             --legacy-app "$SKILLVIEW_REVIEWED_MERGE_CHECKOUT/dist/app/skillview" --legacy-checkout "$SKILLVIEW_REVIEWED_MERGE_CHECKOUT" \
             --gh "$proof_gh_path" --output dist/disk-full-proof --platform linux/amd64
       - name: Observe API budget after 18

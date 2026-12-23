@@ -164,6 +164,10 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   also needs every directory's immediate-entry manifest because
   its ChangeTime alone may miss a later sibling edit. Staging cleanup retains the
   originally opened directory lease; never recapture a replacement by path.
+  Linux opens potential files with O_NONBLOCK to avoid blocking on a FIFO.
+  Clear it only after the held descriptor passes regular-file validation and
+  before wrapping that descriptor in FileStream. .NET 11 tracks nonblocking
+  status for Unix handles, which changes how the stream handles seek and reads.
 
 - Maintenance backup evidence uses native held directories for every state-file
   create/enumeration. Pin existing excluded payload/root identities for the full

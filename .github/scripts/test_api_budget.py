@@ -435,6 +435,10 @@ class ProofAndWorkflowGuards(unittest.TestCase):
         dependency_review = '        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1\n'
         self.assertEqual(restored.count(dependency_review), 1)
         restored = restored.replace(dependency_review, '        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0\n')
+        # Current proof-host locations change with the target framework.
+        current_host = 'tests/SkillView.MaintenanceProof/bin/Release/net11.0'
+        self.assertEqual(restored.count(current_host), 30)
+        restored = restored.replace(current_host, 'tests/SkillView.MaintenanceProof/bin/Release/net10.0')
         self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), BASE_HASHES['.github/workflows/ci.yml'])
         native = text.split('  aot-proof:\n', 1)[1].split('  aot-smoke:\n', 1)[0]
         self.assertEqual(native.count('          - rid: '), 12)

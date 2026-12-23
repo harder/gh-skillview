@@ -15,10 +15,10 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   preserve the exact targeted-hook assertions and the separate earlier-ancestor
   regression. Failure diagnostics must retain the final native refusal reason.
 
-- Current package compatibility: SkillView is pinned to Terminal.Gui `2.5.1-develop.183`
+- Current package compatibility: SkillView is pinned to Terminal.Gui `2.6.0`
   and Terminal.Gui.Editor `2.5.8-develop.7`. Test projects use `Microsoft.NET.Test.Sdk` `18.13.0`, `xunit.v3`
   `4.0.4`, and `xunit.runner.visualstudio` `4.0.2`. The compatible Microsoft Testing Platform
-  components are explicitly serviced at `2.5.3`, and test-only BCL async interfaces at `10.0.16`. If tests fail to compile on
+  components are explicitly serviced at `2.5.3`, and test-only BCL async interfaces at `11.0.1`. If tests fail to compile on
   missing `TestContext`, rerun `dotnet restore` so stale xUnit 2.x assets are
   replaced. `tests/SkillView.Tests/Build/PackageReferenceTests.cs` and
   `CliDispatcherHelpTests.VersionFlag_IncludesTerminalGuiVersion` hardcode the
@@ -36,7 +36,7 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   `TerminalGuiVersion` property. Keep the `PackageReference` on
   `Version="$(TerminalGuiVersion)"` so CI can override it via MSBuild without
   editing source.
-  Core also explicitly services nine Terminal.Gui runtime dependency roots
+  Core explicitly services seven Terminal.Gui runtime dependency roots
   (Markdig, Microsoft.Extensions, System.IO.Abstractions, and TextMateSharp). Review those
   overrides together with all six lock files and the four native AOT targets;
   see `agent_docs/dependency-refresh-2026-11.md` (the October guide is historical).
@@ -62,14 +62,13 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   counts/boundary assertions. Isolate startup History via the existing app-owned
   loader seam, and record the quit-request time separately from total teardown.
 
-- The exact Terminal.Gui/Editor prerelease pair is an explicit maintainer-approved
-  exception to the stable-only dependency default. Never float `develop` or select
-  a preview by version order alone: the older `2.6.0-develop.61` is not the chosen
-  published stream. Stable Terminal.Gui `2.6.0` requires Microsoft.Extensions
-  `11.0.0` or newer, which conflicts with the current `10.0.16` servicing
-  graph. Preserve real-package Markdown partial/full styled-grid,
+- Editor `2.5.8-develop.7` keeps the inherited text setter in sync with the
+  document. Stable Terminal.Gui `2.6.0` uses Microsoft.Extensions `11.0.1`.
+  Logging.Abstractions and Options come from the net11.0 framework.
+  Keep Application Insights at exact `[2.23.0]` while MTP uses its
+  three-argument TrackEvent API. Preserve real-package Markdown partial/full styled-grid,
   Unicode, raw Editor document/selection/read-only, owned modal and teardown tests.
-- Current products use SDK `10.0.404` and runtime/AOT/linker `10.0.15`. Frozen
+- Current products use SDK `11.0.101` and runtime/AOT/linker `11.0.1`. Frozen
   native producers retain their own exact SDKs (`10.0.402` or `10.0.113`) and
   immutable globals/locks. Verify the actual SDK in each source CWD, and bind
   source SDK/global/lock hashes separately from current tools in schema-3 receipts.
@@ -77,11 +76,11 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   compiler13/high/GHSA-p3jp-9v83-76w9 exception is fixed in the native-input helper's
   five-source disposition data and requires a fresh complete default audit before
   accepting/building historical tools. No other suppression or source rewrite is
-  authorized. Current/release packages remain fully audited at14+; see the CI
+  authorized. Current and release packages remain fully audited; see the CI
   runtime guide for exact guards and current-run evidence boundaries.
 
-- The privileged registry restore/retirement launcher executes already-built
-  binaries in the current SDK `10.0.404` container. Its execution image is separate
+- The privileged maintenance launchers execute already-built
+  current binaries and the managed proof host in the current SDK `11.0.101` container. Its execution image is separate
   from frozen producer SDK selection and must not rewrite historical globals or
   locks. Microsoft does not publish the former `10.0.113` container tag.
 

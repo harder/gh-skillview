@@ -95,7 +95,7 @@ For native CI coverage, queued proof jobs and failure diagnosis, see the
 
 ## Built with
 
-[Terminal.Gui](https://github.com/tui-cs/Terminal.Gui), [GitHub CLI](https://cli.github.com/), and [.NET 10](https://dotnet.microsoft.com/).
+[Terminal.Gui](https://github.com/tui-cs/Terminal.Gui), [GitHub CLI](https://cli.github.com/), and [.NET 11](https://dotnet.microsoft.com/).
 
 ## License
 

@@ -7,7 +7,7 @@
     <!-- Keep its lock file consistent when either AOT host restores this
          referenced project with PublishAot propagated from the host. -->
     <PublishAot>true</PublishAot>
-    <TerminalGuiVersion Condition="'$(TerminalGuiVersion)' == ''">2.5.1-develop.183</TerminalGuiVersion>
+    <TerminalGuiVersion Condition="'$(TerminalGuiVersion)' == ''">2.6.0</TerminalGuiVersion>
     <TerminalGuiEditorVersion Condition="'$(TerminalGuiEditorVersion)' == ''">2.5.8-develop.7</TerminalGuiEditorVersion>
     <!-- Terminal.Gui is centrally pinned here so CI can override it via
          MSBuild while the app host keeps the modern AOT-safe lifecycle and the
@@ -20,12 +20,10 @@
     <PackageReference Include="YamlDotNet" Version="18.1.2" />
     <!-- Service Terminal.Gui's runtime dependencies independently of its release
          cadence. Keep these overrides together and verify all AOT targets. -->
-    <PackageReference Include="Markdig" Version="1.6.0" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.16" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.16" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.16" />
+    <PackageReference Include="Markdig" Version="1.8.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
     <PackageReference Include="System.IO.Abstractions" Version="23.1.1" />
     <PackageReference Include="TextMateSharp" Version="3.0.2" />
     <PackageReference Include="TextMateSharp.Grammars" Version="3.0.2" />
