@@ -318,6 +318,9 @@ public sealed class DisplayInventoryCacheTests
         cache = new DisplayInventoryCache(() => Interlocked.Read(ref generation), async token =>
         {
             if (++calls > 1) return InventorySnapshot.Empty;
+            // Cancellation callbacks run in reverse registration order. Run the
+            // sentinel before the delay can resume and dispose its registration.
+            var canceled = Task.Delay(Timeout.InfiniteTimeSpan, token);
             using var registration = token.Register(() =>
             {
                 publication = Task.Factory.StartNew(() =>
@@ -328,14 +331,15 @@ public sealed class DisplayInventoryCacheTests
                 reentered = published.Wait(TimeSpan.FromSeconds(10));
                 throw new InvalidOperationException("cancellation-callback-sentinel");
             });
-            await Task.Delay(Timeout.InfiniteTimeSpan, token);
+            await canceled;
             return InventorySnapshot.Empty;
         }, Start, onCancellationCallbackException: errors.Add);
         var first = cache.GetAsync(TestContext.Current.CancellationToken);
         Interlocked.Increment(ref generation);
         await cache.GetAsync(TestContext.Current.CancellationToken);
         await first;
-        await publication!;
+        Assert.NotNull(publication);
+        await publication;
         Assert.True(reentered);
         Assert.Contains(Assert.Single(errors).InnerExceptions, error => error.Message == "cancellation-callback-sentinel");
     }
