@@ -2,9 +2,10 @@
 
 The solution targets `net11.0` with SDK 11.0.101 and runtime, Native AOT compiler,
 and linker 11.0.1. The current native proof host runs in the matching SDK
-container. The frozen producers still select their historical SDKs in their
-own source checkouts. Their source, locks, receipts, audit exception, and
-compatibility requirements retain the historical inputs.
+container. Historical producers use separate dependency-serviced checkouts
+with .NET 10 SDK 10.0.405 and YamlDotNet 18.1.2. Receipts bind each serviced
+checkout and its original source commit. All five fixtures retain their
+original saved-operation behavior and require a clean package audit.
 
 Terminal.Gui 2.6.0 uses Microsoft.Extensions 11.0.1. Editor 2.5.8-develop.7
 retains the inherited text-setter behavior required by our rendering tests.

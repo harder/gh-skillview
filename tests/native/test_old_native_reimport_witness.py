@@ -94,9 +94,20 @@ class OldNativeReimportWitnessTests(unittest.TestCase):
             git(['init', '--template='])
             authored = b'first\nsecond\n'
             (repo / 'sample.txt').write_bytes(authored)
-            git(['add', 'sample.txt'])
+            config_path = repo / 'global.json'
+            config_path.write_text(json.dumps({'sdk': {'version': '10.0.402'}}))
+            project = repo / 'src/SkillView.Core/SkillView.Core.csproj'
+            project.parent.mkdir(parents=True)
+            project.write_text('<PackageReference Include="YamlDotNet" Version="18.1.0" />')
+            git(['add', 'sample.txt', str(config_path), str(project)])
             git(['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
                  'commit', '-m', 'Frozen LF source'])
+            original = git(['rev-parse', 'HEAD']).decode().strip()
+            config_path.write_text(json.dumps({'sdk': {'version': native.FROZEN_SDK}}))
+            project.write_text('<PackageReference Include="YamlDotNet" Version="18.1.2" />')
+            git(['add', str(config_path), str(project)])
+            git(['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                 'commit', '-m', 'Service frozen build dependencies'])
             revision = git(['rev-parse', 'HEAD']).decode().strip()
             git(['remote', 'add', 'origin', str(repo)])
             # The helper neutralizes inherited global config. Local conversion
@@ -108,7 +119,7 @@ class OldNativeReimportWitnessTests(unittest.TestCase):
             for index, family in enumerate(native.FAMILIES):
                 with self.subTest(baseline=family[0]), patch.object(native, 'ROOT', repo), patch.dict(
                         os.environ, {**env, 'RUNNER_TEMP': str(root)}):
-                    spec = dict(family=family[0], sourceCommit=revision, directory=f'baseline-{index}')
+                    spec = dict(family=family[0], sourceCommit=revision, originalCommit=original, directory=f'baseline-{index}')
                     checkout = native.checkout(spec)
                     sample = checkout / 'sample.txt'
                     self.assertEqual(authored, sample.read_bytes())

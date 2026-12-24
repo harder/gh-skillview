@@ -12,7 +12,7 @@ spec.loader.exec_module(proof)
 
 class HistoricalMergeProofTests(unittest.TestCase):
     def test_receipt_binds_exact_historical_binary_and_source(self):
-        self.assertEqual(proof.BASELINE, "27efe94ddbde31ef3c8e6e7dbbee41c00c8b7177")
+        self.assertEqual(proof.BASELINE, "2dc5d1a4b546c734c507b682f19afacc1bbfd7d9")
         import hashlib
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

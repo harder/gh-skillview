@@ -127,56 +127,29 @@ validation claim.
 
 ## Frozen historical producer inputs
 
-The current native-input helper uses schema 3 (`native-producers-v3`): the current
-SDK is selected by the current checkout, while each frozen source must resolve its
-own `global.json` from that source CWD. CI installs SDKs 10.0.402 and 10.0.113 beside
-current 11.0.101. The pinned setup-dotnet action supports the multiline versions
-and `global-json-file` together. Planning and publication both verify actual
-versions. Source receipts bind actual frozen SDK, independently re-read source
-SDK/global/locks, source commit, recipe, RID, tracked cleanliness and binary hash;
-transferred inputs are checked against exact freshly verified frozen checkouts,
-not only the artifact's own receipt. Old schema-1/2 receipts are refused.
+The native-input helper uses schema 4 (`native-producers-v4`). Each historical
+producer is a pinned direct child of its original source commit. The five
+servicing commits are retained by the `ci/historical-producers` branch, including
+after a squash merge of the product branch. CI checks that the only differences
+are the SDK in `global.json`, YamlDotNet 18.1.2, and regenerated NuGet locks.
+The original source and saved-operation behavior remain the coverage baseline.
+The current SDK is 11.0.101 and the historical producers use .NET 10 SDK
+10.0.405 with runtime and Native AOT 10.0.16. CI verifies the selected SDK from
+each checkout before planning and building.
 
-The key conservatively still includes current SDK/locks as extra invalidators;
-this can cause additional historical rebuilds, never reuse of a mismatched binary.
-Only binary/source receipts are cached, never proof results. All families, three
-shards, both current product hosts, four RIDs and supported historical schemas
-remain required. Current/release audit and warning behavior stays strict. On
-2026-11-06 the owner explicitly approved the narrow historical-fixture exception
-recorded in `.github/scripts/frozen-audit-exception.json`. Only compiler10.0.13,
-the exact high-severity GHSA-p3jp-9v83-76w9 URL and the five listed source commits,
-SDKs and seven input hashes qualify. Frozen tracked source/global/six locks and the
-base publish tuple remain unchanged; the additional generated-props recipe is
-explicitly versioned and bound. These old CI-only producers remain vulnerable and
-must never be shipped as current/release artifacts.
+A fresh clean locked App restore audits the complete direct and transitive
+graph on every producer run, including cache hits. The restore retains the full
+four-RID lock configuration. The build keeps the strict IL warning flags and
+fails on any NuGet diagnostic. The former compiler exception was retired with
+the SDK update. The parser servicing addresses
+[GHSA-r5w3-c3gf-w53h](https://github.com/advisories/GHSA-r5w3-c3gf-w53h).
 
-Before constructing or accepting any cached producer, the helper performs a fresh
-UNSUPPRESSED graph-faithful locked App restore in the exact source CWD/SDK. It
-requires the complete original-policy Core error/App warning for only the known
-compiler13/high/advisory tuple. Different or missing diagnostics, other packages,
-URLs/severities, feed failures, NU1004, partial output or any unexpected warning
-fail closed. No TreatWarningsAsErrors override, audit-mode/level change, NoWarn or
-blanket NU1903 tolerance is used. Fresh results live outside the reusable baseline
-cache. Their complete bounded streams and source/SDK/disposition/recipe identities
-are transferred for this run and rechecked against independent frozen inputs;
-proof success is never cached. An earlier same-run artifact remains identifiable
-by its run/commit, not an assertion of a new audit at the consumer.
-
-Only after that admission, one exact-byte/hash-checked regular props file outside
-tracked source supplies a single advisory-URL `NuGetAuditSuppress` through
-`CustomBeforeMicrosoftCommonProps` to the historical publish. The URL item itself
-is advisory-wide: exact source/SDK/lock guards and the default audit are what
-restrict its package scope. Recheck props immediately before use. Current/release
-source and additional properties/recipes are refused. Any NuGet diagnostic token
-in either publish stream still fails, as does a nonzero exit. Compiler/linker
-warnings retain the original frozen recipe's policy, including its strict
-IL2026/IL3050/IL3053 flags; this exception adds no blanket warning rule. Cache/transfer schema3 binds disposition and props hashes; older,
-missing, extra or mixed receipts cannot inherit this exception. All other
-advisories still block. Download-only runtime-pack audit coverage is UNKNOWN;
-absence of output is not proof of coverage. Revisit this explicit exception when
-the family/schema is retired or the advisory ceases to apply; never expand it
-automatically.
-
+The cache key and source receipts bind the original and serviced commits, the
+SDK and locks, the RID, the publish recipe and the verified binary bytes. The
+audit evidence binds the current workflow run and commit and travels with the
+artifact. Consumers verify it against independent tracked-clean checkouts.
+The cache stores only producer binaries and source receipts. Each of the five
+historical families and the existing twelve proof shards remain required.
 
 The always-run native-build-receipts artifact retains the exact named per-family
 audit stdout/stderr, publish stdout/stderr, command/exit/audit JSON and STOP JSON

@@ -68,21 +68,17 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   Keep Application Insights at exact `[2.23.0]` while MTP uses its
   three-argument TrackEvent API. Preserve real-package Markdown partial/full styled-grid,
   Unicode, raw Editor document/selection/read-only, owned modal and teardown tests.
-- Current products use SDK `11.0.101` and runtime/AOT/linker `11.0.1`. Frozen
-  native producers retain their own exact SDKs (`10.0.402` or `10.0.113`) and
-  immutable globals/locks. Verify the actual SDK in each source CWD, and bind
-  source SDK/global/lock hashes separately from current tools in schema-3 receipts.
-  A historical audit failure is a real gate failure. The sole owner-approved
-  compiler13/high/GHSA-p3jp-9v83-76w9 exception is fixed in the native-input helper's
-  five-source disposition data and requires a fresh complete default audit before
-  accepting/building historical tools. No other suppression or source rewrite is
-  authorized. Current and release packages remain fully audited; see the CI
-  runtime guide for exact guards and current-run evidence boundaries.
-
-- The privileged maintenance launchers execute already-built
-  current binaries and the managed proof host in the current SDK `11.0.101` container. Its execution image is separate
-  from frozen producer SDK selection and must not rewrite historical globals or
-  locks. Microsoft does not publish the former `10.0.113` container tag.
+- Current products use SDK `11.0.101` and runtime/AOT/linker `11.0.1`.
+  Historical native producers use SDK `10.0.405`, its serviced compiler and
+  YamlDotNet `18.1.2`. Each producer is a pinned direct child of its original
+  historical source and changes only the global SDK selection, the parser
+  reference and package locks. Keep the historical behavior and saved schemas
+  covered. Historical inputs require a fresh clean locked audit before build
+  or cache reuse. Schema-4 receipts bind both original and serviced commits.
+  See [native CI inputs](ci-runtime-optimization.md#frozen-historical-producer-inputs).
+- The privileged maintenance launchers execute the current binaries and managed
+  proof host in the current SDK `11.0.101` container. Historical executables
+  are built separately and admitted through their source and binary receipts.
 
 - Regenerate SDK/compiler/linker locks in a private `NUGET_PACKAGES` directory
   against the intended official feed. A shared cache can contain distro packages

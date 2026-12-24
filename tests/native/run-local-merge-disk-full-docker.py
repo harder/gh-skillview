@@ -102,8 +102,8 @@ with tempfile.TemporaryDirectory(prefix='skillview-disk-full-tools-') as tempora
         shutil.copy2(scripts / name, tools / name)
     legacy_command = ''
     if args.legacy_app:
-        baseline = ('c919199a6861b9aaf9301e31c4b2945e098da799' if args.local_reimport else
-                    '0dba59be59776e6e654123aa1ce1e5496074763e' if args.unpin_only else REVIEWED_MERGE_BASELINE)
+        baseline = ('cb881a6e33bb4c9453dc5c556a6127f04bc4f4c3' if args.local_reimport else
+                    'cf4ef5a35aaa28f8dc0b144804d183fcabf1132a' if args.unpin_only else REVIEWED_MERGE_BASELINE)
         checkout, old_app = args.legacy_checkout.resolve(), args.legacy_app.resolve()
         assert old_app.is_relative_to(checkout), 'Baseline binary must be beneath its exact source checkout'
         observed = subprocess.check_output(['git', '-C', str(checkout), 'rev-parse', 'HEAD'], text=True).strip()

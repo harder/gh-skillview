@@ -435,6 +435,9 @@ class ProofAndWorkflowGuards(unittest.TestCase):
         dependency_review = '        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1\n'
         self.assertEqual(restored.count(dependency_review), 1)
         restored = restored.replace(dependency_review, '        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0\n')
+        historical_sdk = "      - name: Install the serviced historical producer SDK alongside the current SDK\n        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0\n        with:\n          global-json-file: global.json\n          dotnet-version: '10.0.405'\n"
+        self.assertEqual(restored.count(historical_sdk), 1)
+        restored = restored.replace(historical_sdk, '      - name: Install exact historical SDKs without changing frozen globals or locks\n        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0\n        with:\n          # setup-dotnet installs these beside the current global.json SDK.\n          global-json-file: global.json\n          dotnet-version: |\n            10.0.402\n            10.0.113\n')
         # Current proof-host locations change with the target framework.
         current_host = 'tests/SkillView.MaintenanceProof/bin/Release/net11.0'
         self.assertEqual(restored.count(current_host), 30)

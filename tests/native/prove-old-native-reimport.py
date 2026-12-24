@@ -1,7 +1,7 @@
 """Actual frozen schema5/6 producer -> current native restart contracts.
 
 Run only against disposable private fixtures. The producer is pinned to the
-verified final PR68 merge; current-consumer native compatibility remains unproved
+dependency-serviced PR68 or PR70 source; current-consumer compatibility remains unproved
 until this harness actually executes. HTTP proxy guards
 are not an OS network sandbox. No AI client or payload script is launched.
 """
@@ -20,13 +20,13 @@ import tempfile
 import threading
 import time
 
-# Verified corrected PR68 merge (tree 9a58bbdb0a1786328dcb883e829ea5ea56e7cb10).
+# Dependency-serviced child of the corrected PR68 merge (4649d75).
 # Build this exact source as the schema5 producer; never normalize old plan bytes.
-BASELINE = '4649d75fc3a4f9fdd7c22ca5593e629a1b559298'
-# Verified PR70 merge (tree cfcb6cfe819ef2d7cc302cd1b6006f4cbb8e90b1).
+BASELINE = 'aff6280478c8c6a3ca498a335dc23e5c54731fbd'
+# Dependency-serviced child of the final PR70 merge (5822f81).
 # Build this actual pre-review schema6 producer; never synthesize old plan bytes
 # or assemble a historical producer from current source-review code.
-SOURCE_SWITCH_BASELINE = '5822f81077a8675724012670c6acd4c4c6abc0c9'
+SOURCE_SWITCH_BASELINE = 'f65edee47ec3b19292796cdc51d9fb593bb6f772'
 _baseline = BASELINE
 _HELPERS = Path(__file__).with_name('prove-local-reimport.py')
 _output = None

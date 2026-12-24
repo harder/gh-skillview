@@ -43,11 +43,11 @@ includes them. Keep those hash domains separate.
 Historical schema-3 proofs remain current coverage while the schema is supported.
 `prove-old-native-plans.py` retains real old-host creation/current-host process-kill
 recovery and exact undo. `prove-local-merge-update.py` and the shared-owner merge
-mode use the last creator (`27efe94ddbde31ef3c8e6e7dbbee41c00c8b7177`)
+mode use the dependency-serviced build of the last creator (`27efe94`)
 only to author disposable source-reviewed schema-3 fixtures, including captured
 custom resolutions. Assert the exact source-review shape and prove current apply
 refusal before acknowledgement, then acknowledge and apply/recover/undo. The
-older `0dba59be` producer remains separately bound to the pre-source-review shape. Current
+serviced `0dba59be` producer remains separately bound to the pre-source-review shape. Current
 hosts still perform preserve, inspection, disposition refusal, apply, crash
 recovery, disk-full recovery and undo. Verify the producer's exact clean checkout
 or transferred source/binary receipt; never silently use the current product as

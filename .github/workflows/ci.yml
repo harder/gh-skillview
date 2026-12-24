@@ -263,14 +263,11 @@ jobs:
             -c Release -r ${{ matrix.rid }} \
             -p:PublishAot=true -p:StripSymbols=true -p:RestoreLockedMode=true \
             -o dist/ext
-      - name: Install exact historical SDKs without changing frozen globals or locks
+      - name: Install the serviced historical producer SDK alongside the current SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          # setup-dotnet installs these beside the current global.json SDK.
           global-json-file: global.json
-          dotnet-version: |
-            10.0.402
-            10.0.113
+          dotnet-version: '10.0.405'
       - name: Bind exact frozen native source, SDK, locks and publish recipe
         id: native-baselines
         run: python .github/scripts/native_proof_inputs.py plan --rid '${{ matrix.rid }}'
