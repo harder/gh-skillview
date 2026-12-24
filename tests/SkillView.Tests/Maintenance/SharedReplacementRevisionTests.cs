@@ -78,6 +78,26 @@ public sealed partial class SharedReplacementRevisionTests : IDisposable
     }
     private byte[] Selected() => GhRegistryEditor.CaptureEntry(File.ReadAllBytes(Registry), "demo", Token).Bytes;
 
+    [Fact]
+    public async Task ExistingPlanAcceptsOnlyTheMissingWordPressStudioDefault()
+    {
+        var store = Store();
+        var plan = await Plan(store);
+        var frozen = File.ReadAllBytes(plan.PlanPath);
+        var inventory = Inventory();
+        var studio = new ScanRoot(Path.Combine(Home, ".studio", "skills"), Scope.User, "wp-studio") { Context = Home };
+        var current = inventory with { ConfiguredRoots = inventory.ConfiguredRoots.Add(studio) };
+        Assert.Equal(plan.PlanFingerprint, store.Inspect(plan.Id, current, Token).PlanFingerprint);
+
+        var withProfile = current with { ConfiguredRoots = current.ConfiguredRoots.Add(studio with { Profile = "explicit" }) };
+        Assert.Contains("configured roots changed", Assert.Throws<IOException>(() => store.Inspect(plan.Id, withProfile, Token)).Message);
+
+        Directory.CreateDirectory(studio.Path);
+        Assert.Contains("configured roots changed", Assert.Throws<IOException>(() => store.Inspect(plan.Id, current, Token)).Message);
+        Assert.Equal(frozen, File.ReadAllBytes(plan.PlanPath));
+        Assert.False(Directory.Exists(plan.RetainedPath));
+    }
+
     private SavedUpdateCoordinator Coordinator(ReplacementPlanStore store)
     {
         var logger = new Logger(); var runner = new ProcessRunner(logger);
