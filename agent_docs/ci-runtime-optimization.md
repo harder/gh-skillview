@@ -151,6 +151,13 @@ artifact. Consumers verify it against independent tracked-clean checkouts.
 The cache stores only producer binaries and source receipts. Each of the five
 historical families and the existing twelve proof shards remain required.
 
+Historical schema 1–3 GitHub-backed producers use the checksum-verified
+minimum gh 2.102.0. Newer gh writes a repository ID that the historical
+tracking writer drops during staging. Pair the historical producer with the
+CLI it supported at the time. Current-product and standalone-unpin proofs
+still exercise current gh, and the current validator retains repository-ID
+equality. macOS CI builds and tests use the macos-26 ARM64 image.
+
 The always-run native-build-receipts artifact retains the exact named per-family
 audit stdout/stderr, publish stdout/stderr, command/exit/audit JSON and STOP JSON
 leaves, including hidden paths. This preserves refused/default-audit and failed

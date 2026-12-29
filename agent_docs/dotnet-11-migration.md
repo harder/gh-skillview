@@ -14,7 +14,7 @@ Application Insights stays at exact 2.23.0 for Microsoft Testing Platform 2.5.3.
 
 ## Runtime and API changes
 
-- Linux regular-file admission opens with `O_NONBLOCK`, rejects the unexpected
+- Linux and macOS regular-file admission opens with `O_NONBLOCK`, rejects the unexpected
   type, and clears that flag on the held regular-file descriptor before
   constructing a `FileStream`. The .NET 11 runtime observes nonblocking
   descriptor flags when selecting stream semantics. The change preserves the
