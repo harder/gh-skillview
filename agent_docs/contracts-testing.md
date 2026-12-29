@@ -15,7 +15,7 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   preserve the exact targeted-hook assertions and the separate earlier-ancestor
   regression. Failure diagnostics must retain the final native refusal reason.
 
-- Current package compatibility: SkillView is pinned to Terminal.Gui `2.6.0`
+- Current package compatibility: SkillView is pinned to Terminal.Gui `2.6.1-develop.61`
   and Terminal.Gui.Editor `2.5.8-develop.7`. Test projects use `Microsoft.NET.Test.Sdk` `18.13.0`, `xunit.v3`
   `4.0.4`, and `xunit.runner.visualstudio` `4.0.2`. The compatible Microsoft Testing Platform
   components are explicitly serviced at `2.5.3`, and test-only BCL async interfaces at `11.0.1`. If tests fail to compile on
@@ -63,7 +63,7 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   loader seam, and record the quit-request time separately from total teardown.
 
 - Editor `2.5.8-develop.7` keeps the inherited text setter in sync with the
-  document. Stable Terminal.Gui `2.6.0` uses Microsoft.Extensions `11.0.1`.
+  document. Terminal.Gui `2.6.1-develop.61` uses Microsoft.Extensions `11.0.1`.
   Logging.Abstractions and Options come from the net11.0 framework.
   Keep Application Insights at exact `[2.23.0]` while MTP uses its
   three-argument TrackEvent API. Preserve real-package Markdown partial/full styled-grid,

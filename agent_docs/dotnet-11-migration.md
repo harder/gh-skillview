@@ -7,7 +7,7 @@ with .NET 10 SDK 10.0.405 and YamlDotNet 18.1.2. Receipts bind each serviced
 checkout and its original source commit. All five fixtures retain their
 original saved-operation behavior and require a clean package audit.
 
-Terminal.Gui 2.6.0 uses Microsoft.Extensions 11.0.1. Editor 2.5.8-develop.7
+Terminal.Gui 2.6.1-develop.61 uses Microsoft.Extensions 11.0.1. Editor 2.5.8-develop.7
 retains the inherited text-setter behavior required by our rendering tests.
 .NET 11 provides logging abstractions and options through the framework.
 Application Insights stays at exact 2.23.0 for Microsoft Testing Platform 2.5.3.

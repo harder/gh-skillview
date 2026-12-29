@@ -57,19 +57,19 @@
       },
       "Terminal.Gui": {
         "type": "Direct",
-        "requested": "[2.6.0, )",
-        "resolved": "2.6.0",
-        "contentHash": "+A+0zeO8s2QSa9gJAtti9VyEYNky0xqSaG480nl3s8Y/FkK70Le52F00rk0UemPRp6cimMd/a+Um8RCzjGfv+g==",
+        "requested": "[2.6.1-develop.61, )",
+        "resolved": "2.6.1-develop.61",
+        "contentHash": "3DcqTj7JO5s5JakUC0hPOodI3X8pM23D4Jq84AIrVgyiAbnVpL9oDwhnGUf+sDANwNELfqlkLk4SALrQXkeirw==",
         "dependencies": {
           "ColorHelper": "1.8.1",
           "JetBrains.Annotations": "2026.2.0",
           "Markdig": "1.4.2",
-          "Microsoft.Extensions.Configuration": "11.0.0",
+          "Microsoft.Extensions.Configuration": "11.0.1",
           "Microsoft.Extensions.Configuration.Binder": "11.0.0",
-          "Microsoft.Extensions.Configuration.Json": "11.0.0",
-          "System.IO.Abstractions": "23.0.1",
-          "TextMateSharp": "2.0.5",
-          "TextMateSharp.Grammars": "2.0.5",
+          "Microsoft.Extensions.Configuration.Json": "11.0.1",
+          "System.IO.Abstractions": "23.1.1",
+          "TextMateSharp": "3.0.1",
+          "TextMateSharp.Grammars": "3.0.1",
           "Wcwidth": "5.0.2"
         }
       },

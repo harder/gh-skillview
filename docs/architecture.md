@@ -70,7 +70,7 @@ for the detailed safety contracts.
 
 ## Builds and releases
 
-The solution targets .NET 11 with Terminal.Gui 2.6.0 and Editor
+The solution targets .NET 11 with Terminal.Gui 2.6.1-develop.61 and Editor
 2.5.8-develop.7 pinned together. Dependency lock files are
 committed; CI restores in locked mode, tests on Linux, macOS, and Windows, and
 smoke-publishes four Native AOT targets. Release tags trigger the asset,
