@@ -43,6 +43,7 @@ internal sealed partial class ReplacementPlanStore
         var process = runner ?? throw new IOException("Latest update planning requires a captured process context.");
         var resolver = new GhRevisionResolver(process, ghPath);
         var repository = target.FrontMatter.Upstream ?? throw new IOException("No observed remote source.");
+        await resolver.VerifyRepositoryIdentityAsync(repository, target.FrontMatter.GetGithubRepositoryId(), token).ConfigureAwait(false);
         var source = tag is null
             ? await resolver.ResolveLatestAsync(repository, target.FrontMatter.GithubPath, token).ConfigureAwait(false)
             : await resolver.ResolveTagAsync(repository, target.FrontMatter.GithubPath, tag, token).ConfigureAwait(false);
@@ -111,6 +112,7 @@ internal sealed partial class ReplacementPlanStore
             || !(source.Ref.StartsWith("refs/heads/", StringComparison.Ordinal) || source.Ref.StartsWith("refs/tags/", StringComparison.Ordinal))
             || desired.Upstream != source.Repository || desired.GithubTreeSha != source.Tree
             || desired.GithubRef != source.Ref || desired.GithubPath != source.Subpath
+            || original.GetGithubRepositoryId() != desired.GetGithubRepositoryId()
             || desired.Pinned || desired.PinnedRef is not null || desired.LocalPath is not null || !desired.Diagnostics.IsEmpty)
             throw new IOException("Saved update source, revision or pin transition is inconsistent.");
     }

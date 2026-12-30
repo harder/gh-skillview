@@ -63,6 +63,23 @@ public sealed class PayloadSnapshotTests : IDisposable
     }
 
     [Fact]
+    public void GhUpdateComparisonIgnoresRepositoryIdOnlyInTransientComparison()
+    {
+        var token = TestContext.Current.CancellationToken;
+        WriteSkill("metadata:\n  author: me\n");
+        var local = PayloadSnapshot.CaptureForGhUpdate(_root, token);
+        WriteSkill("metadata:\n  github-repo-id: \"12345\"\n  author: me\n");
+        var remote = PayloadSnapshot.CaptureForGhUpdate(_root, token);
+        Assert.Empty(PayloadSnapshot.Differences(local, remote));
+        var savedEvidence = PayloadSnapshot.Capture(_root, token);
+        Assert.Equal(remote.Fingerprint, savedEvidence.Fingerprint);
+        Assert.NotEqual(local.Fingerprint, remote.Fingerprint);
+        Assert.NotEqual(remote.ComparisonFingerprint, savedEvidence.ComparisonFingerprint);
+        WriteSkill("metadata:\n  github-repo-id: \"12345\"\n  author: someone-else\n");
+        Assert.Equal(["SKILL.md"], PayloadSnapshot.Differences(local, PayloadSnapshot.CaptureForGhUpdate(_root, token)));
+    }
+
+    [Fact]
     public void PresentationFingerprintIncludesEveryOtherEntryAndItsMode()
     {
         WriteSkill();

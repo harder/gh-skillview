@@ -1,4 +1,5 @@
 using SkillView.Inventory;
+using SkillView.Inventory.Models;
 using YamlDotNet.Core;
 using YamlDotNet.Core.Events;
 
@@ -14,7 +15,7 @@ internal static class InstallerMetadataNormalizer
         "github-repo", "github-ref", "github-tree-sha", "github-path", "github-pinned", "local-path",
     };
 
-    internal static string Normalize(string source)
+    internal static string Normalize(string source, bool ignoreRepositoryId = false)
     {
         var text = source.TrimStart('\uFEFF');
         var first = text.IndexOf('\n');
@@ -52,7 +53,8 @@ internal static class InstallerMetadataNormalizer
                 {
                     var child = parser.Consume<Scalar>();
                     var last = SkipValue(parser, 1, ref nodes);
-                    if (TrackingKeys.Contains(child.Value))
+                    if (TrackingKeys.Contains(child.Value)
+                        || (ignoreRepositoryId && child.Value == SkillFrontMatter.GithubRepositoryIdKey))
                         metadataRanges.Add(CompleteEntryRange(block, checked((int)child.Start.Index), last));
                     else retained++;
                 }

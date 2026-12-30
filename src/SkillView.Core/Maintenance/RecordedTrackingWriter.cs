@@ -18,7 +18,7 @@ internal static class RecordedTrackingWriter
 
     private static string BindCore(string source, SkillFrontMatter installed)
     {
-        var normalized = InstallerMetadataNormalizer.Normalize(source);
+        var normalized = InstallerMetadataNormalizer.Normalize(source, ignoreRepositoryId: true);
         var offset = normalized.Length - normalized.TrimStart('\uFEFF').Length;
         var first = normalized.IndexOf('\n', offset);
         var start = first + 1;
@@ -76,14 +76,17 @@ internal static class RecordedTrackingWriter
         {
             ("github-repo", installed.Upstream), ("github-ref", installed.GithubRef),
             ("github-tree-sha", installed.GithubTreeSha), ("github-path", installed.GithubPath),
-            ("github-pinned", installed.PinnedRef)
+            ("github-pinned", installed.PinnedRef),
+            (SkillFrontMatter.GithubRepositoryIdKey, installed.GetGithubRepositoryId())
         };
         var entries = string.Concat(values.Where(value => value.Value is not null)
             .Select(value => indent + value.Key + ": " + JsonSerializer.Serialize(value.Value, ReplacementStringJsonContext.Default.String) + "\n"));
         var added = entries.Length == 0 ? "" : header + entries;
         var result = normalized.Insert(insert, added);
         var (_, parsed, valid) = FrontMatterParser.Parse(result);
-        if (!valid || !parsed.Diagnostics.IsEmpty || InstallerMetadataNormalizer.Normalize(result) != normalized)
+        if (!valid || !parsed.Diagnostics.IsEmpty
+            || InstallerMetadataNormalizer.Normalize(result, ignoreRepositoryId: true) != normalized
+            || parsed.GetGithubRepositoryId() != installed.GetGithubRepositoryId())
             throw new IOException("Installer metadata rebinding changed authored content or produced unsupported YAML.");
         ReplacementPlanStore.SameTracking(installed, parsed);
         return result;

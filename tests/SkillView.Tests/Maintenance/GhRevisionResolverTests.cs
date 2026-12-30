@@ -29,6 +29,19 @@ public sealed class GhRevisionResolverTests
     private static string Ref(string name, string id, string type) => "{\"ref\":\"refs/" + name + "\",\"object\":{\"sha\":\"" + id + "\",\"type\":\"" + type + "\"}}";
     private static string Tree(string id, string name, string child) => "{\"sha\":\"" + id + "\",\"truncated\":false,\"tree\":[{\"path\":\"" + name + "\",\"type\":\"tree\",\"mode\":\"040000\",\"sha\":\"" + child + "\"}]}";
 
+    [Fact]
+    public async Task RepositoryIdentityRequiresTheRecordedIdAtTheCurrentSlug()
+    {
+        const string endpoint = "repos/harder/fixture";
+        responses[endpoint] = new(200, """{"id":12345}""");
+        var resolver = Resolver();
+        await resolver.VerifyRepositoryIdentityAsync(Repository, null, Token);
+        Assert.Empty(calls);
+        await resolver.VerifyRepositoryIdentityAsync(Repository, "12345", Token);
+        await Assert.ThrowsAsync<IOException>(() => resolver.VerifyRepositoryIdentityAsync(Repository, "98765", Token));
+        Assert.Equal([endpoint, endpoint], calls);
+    }
+
     [Theory]
     [InlineData("skills/demo")]
     [InlineData("skills/demo/")]

@@ -23,10 +23,11 @@ public sealed class GhAuthService
             .ConfigureAwait(false);
 
         var status = GhAuthStatusParser.Parse(result.StdOut, result.StdErr, result.ExitCode);
-        _logger.Info("auth",
-            status.LoggedIn
-                ? $"authenticated to {status.ActiveHost ?? "?"} as {status.Account ?? "?"}"
-                : "no active gh authentication");
+        // Doctor displays the parsed identity on request. Persistent diagnostics
+        // only need the outcome of the check.
+        _logger.Info("auth", status.LoggedIn
+            ? "GitHub CLI authenticated"
+            : "no active GitHub CLI authentication confirmed");
         return status;
     }
 }

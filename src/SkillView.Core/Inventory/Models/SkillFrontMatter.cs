@@ -6,6 +6,7 @@ namespace SkillView.Inventory.Models;
 /// modeled — unknown keys are ignored.
 public sealed record SkillFrontMatter
 {
+    internal const string GithubRepositoryIdKey = "github-repo-id";
     public string? Name { get; init; }
     public string? Description { get; init; }
     public string? Version { get; init; }
@@ -26,4 +27,6 @@ public sealed record SkillFrontMatter
         ImmutableDictionary<string, string>.Empty;
 
     public static SkillFrontMatter Empty { get; } = new();
+
+    internal string? GetGithubRepositoryId() => Metadata.GetValueOrDefault(GithubRepositoryIdKey);
 }

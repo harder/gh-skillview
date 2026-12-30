@@ -40,6 +40,12 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   Authentication and response-cache storage stay delegated to gh; do not export
   credentials, add retries or accept partial/mismatched cached content.
 
+- GitHub CLI 2.106 and later record `metadata.github-repo-id` in remote
+  installations. Resolve the recorded repository and verify its ID before
+  preparing an update, and preserve the ID when rebinding installer metadata.
+  Omit it only from transient content comparisons against a locally materialized
+  base. Keep the raw revalidation fingerprint and saved comparison hashes intact.
+
 - `GhSkillInstallService.BuildArgs` and `BuildListArgs` must place trusted
   flags before `--`, with repository and skill selectors after it. Search
   results can supply those selectors; GitHub CLI 2.102.0 fixed an option
