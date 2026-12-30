@@ -29,6 +29,12 @@ public sealed record PayloadSnapshot(string Path, string Fingerprint,
     public static PayloadSnapshot Capture(string path, CancellationToken cancellationToken = default) =>
         CaptureCore(path, cancellationToken, null);
 
+    // Remote gh installs record a repository ID that a local materialization
+    // lacks. Only transient update comparisons omit it. Saved evidence and
+    // the raw fingerprint used for revalidation keep the existing hash inputs.
+    internal static PayloadSnapshot CaptureForGhUpdate(string path, CancellationToken token) =>
+        CaptureCore(path, token, null, ignoreRepositoryId: true);
+
     internal static PayloadSnapshot CaptureWithObservationForTests(string path, Action<string, string> observation,
         CancellationToken cancellationToken) => CaptureCore(path, cancellationToken, observation);
 
@@ -60,7 +66,7 @@ public sealed record PayloadSnapshot(string Path, string Fingerprint,
     private static PayloadSnapshot CaptureCore(string path, CancellationToken cancellationToken, Action<string, string>? observation,
         Action<NativePayloadItem, PayloadEntry>? sink = null, bool strictMetadata = true,
         Func<int, Func<NativePayloadItem, PayloadFileEvidence?>, CancellationToken, NativePayloadRoot>? walk = null,
-        long byteLimit = MaxBytes, bool captureLinkModes = false)
+        long byteLimit = MaxBytes, bool captureLinkModes = false, bool ignoreRepositoryId = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var root = System.IO.Path.GetFullPath(path);
@@ -147,7 +153,7 @@ public sealed record PayloadSnapshot(string Path, string Fingerprint,
                     frontMatter = parsedMetadata;
                     if (parsed)
                     {
-                        var normalized = InstallerMetadataNormalizer.Normalize(text);
+                        var normalized = InstallerMetadataNormalizer.Normalize(text, ignoreRepositoryId);
                         comparison = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalized)));
                         presentation = GhPresentationComparison.Fingerprint(normalized);
                     }
