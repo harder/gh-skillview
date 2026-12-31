@@ -22,13 +22,13 @@ jobs:
       - name: Confirm WinGet is available
         run: |
           $version = if (Get-Command winget.exe -ErrorAction SilentlyContinue) { winget --version }
-          if (-not $version -or [version]($version.TrimStart('v')) -lt [version]'1.12') {
+          if (-not $version -or [version]($version.TrimStart('v')) -lt [version]'1.28') {
             Install-Module Microsoft.WinGet.Client -Repository PSGallery -Scope CurrentUser -Force
             Repair-WinGetPackageManager -Latest -Force
           }
           $version = winget --version
-          if ($LASTEXITCODE -or [version]($version.TrimStart('v')) -lt [version]'1.12') {
-            throw "The hosted runner has no WinGet client supporting schema 1.12: $version"
+          if ($LASTEXITCODE -or [version]($version.TrimStart('v')) -lt [version]'1.28') {
+            throw "The hosted runner has no WinGet client supporting schema 1.28: $version"
           }
           Write-Host $version
       - name: Validate and exercise the exact candidate
