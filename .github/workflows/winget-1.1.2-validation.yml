@@ -21,12 +21,16 @@ jobs:
           persist-credentials: false
       - name: Confirm WinGet is available
         run: |
-          if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
+          $version = if (Get-Command winget.exe -ErrorAction SilentlyContinue) { winget --version }
+          if (-not $version -or [version]($version.TrimStart('v')) -lt [version]'1.12') {
             Install-Module Microsoft.WinGet.Client -Repository PSGallery -Scope CurrentUser -Force
             Repair-WinGetPackageManager -Latest -Force
           }
-          winget --version
-          if ($LASTEXITCODE) { throw "WinGet is unavailable" }
+          $version = winget --version
+          if ($LASTEXITCODE -or [version]($version.TrimStart('v')) -lt [version]'1.12') {
+            throw "The hosted runner has no WinGet client supporting schema 1.12: $version"
+          }
+          Write-Host $version
       - name: Validate and exercise the exact candidate
         run: |
           $manifest = Resolve-Path winget-candidate
