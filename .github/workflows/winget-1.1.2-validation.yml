@@ -1,0 +1,62 @@
+name: Validate SkillView 1.1.2 WinGet manifest
+
+on:
+  push:
+    branches: [ci/winget-1.1.2-validation]
+
+permissions:
+  contents: read
+
+jobs:
+  win-x64:
+    name: Validate, install, and uninstall on Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Confirm WinGet is available
+        run: |
+          if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
+            Install-Module Microsoft.WinGet.Client -Repository PSGallery -Scope CurrentUser -Force
+            Repair-WinGetPackageManager -Latest -Force
+          }
+          winget --version
+          if ($LASTEXITCODE) { throw "WinGet is unavailable" }
+      - name: Validate and exercise the exact candidate
+        run: |
+          $manifest = Resolve-Path winget-candidate
+          winget validate --manifest "$manifest"
+          if ($LASTEXITCODE) { throw "Manifest validation failed" }
+          winget settings --enable LocalManifestFiles
+          if ($LASTEXITCODE) { throw "Could not enable local manifests on the disposable runner" }
+
+          try {
+            winget install --manifest "$manifest" --scope user --no-upgrade --silent --disable-interactivity --accept-package-agreements --accept-source-agreements
+            if ($LASTEXITCODE) { throw "Portable install failed" }
+
+            $path = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\skillview.exe'
+            if (-not (Test-Path -LiteralPath $path)) { throw "Portable command alias is missing" }
+            $expected = '71FD85708A274AE4EE3B3369C1E3D6D747C2398BBCB6AF73D49D3EB0808AB52B'
+            if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -cne $expected) {
+              throw "Installed binary does not match the verified Windows x64 release asset"
+            }
+
+            $version = & $path --version
+            if ($LASTEXITCODE -or $version -notmatch '\b1\.1\.2\b') {
+              throw "Unexpected version: $version"
+            }
+            Write-Host $version
+            & $path --help
+            if ($LASTEXITCODE) { throw "SkillView help failed" }
+
+            winget uninstall --id Harder.SkillView --exact --silent --disable-interactivity
+            if ($LASTEXITCODE -or (Test-Path -LiteralPath $path)) { throw "Portable uninstall failed" }
+          } finally {
+            winget settings --disable LocalManifestFiles
+            if ($LASTEXITCODE) { throw "Could not restore the runner's manifest setting" }
+          }
