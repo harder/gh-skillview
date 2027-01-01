@@ -36,11 +36,11 @@ public sealed partial class SharedReplacementRevisionTests : IDisposable
         File.WriteAllText(Registry, OriginalRegistry);
     }
     public void Dispose() => temporary.Delete(true);
-    private ReplacementPlanStore Store(Action<string>? checkpoint = null, string? stateRoot = null) => new(stateRoot ?? State, new Logger(), checkpoint,
+    private ReplacementPlanStore Store(Action<string>? checkpoint = null, string? stateRoot = null, bool relativeHome = false) => new(stateRoot ?? State, new Logger(), checkpoint,
         new ProcessRunner(new Logger(), environment: new Dictionary<string, string>
         {
-            ["HOME"] = Home,
-            ["USERPROFILE"] = Home,
+            ["HOME"] = relativeHome ? "home" : Home,
+            ["USERPROFILE"] = relativeHome ? "home" : Home,
             ["XDG_STATE_HOME"] = Path.Combine(Home, "xdg")
         }, defaultWorkingDirectory: temporary.FullName));
     private InventorySnapshot Inventory()
@@ -78,10 +78,12 @@ public sealed partial class SharedReplacementRevisionTests : IDisposable
     }
     private byte[] Selected() => GhRegistryEditor.CaptureEntry(File.ReadAllBytes(Registry), "demo", Token).Bytes;
 
-    [Fact]
-    public async Task ExistingPlanAcceptsOnlyTheMissingWordPressStudioDefault()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ExistingPlanAcceptsOnlyTheMissingWordPressStudioDefault(bool relativeHome)
     {
-        var store = Store();
+        var store = Store(relativeHome: relativeHome);
         var plan = await Plan(store);
         var frozen = File.ReadAllBytes(plan.PlanPath);
         var inventory = Inventory();

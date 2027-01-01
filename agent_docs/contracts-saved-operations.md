@@ -81,11 +81,13 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   new active object identities/timestamps; retain original native objects for
   exact undo. See `agent_docs/maintenance-standalone-unpin.md`.
 
-- Plans from before WordPress Studio support may match their original context
-  without the new implicit user default when its directory is still absent.
-  Require the same captured home and all other roots, exposures and owner
-  evidence. Existing or unreadable directories and explicit profile entries
-  require the normal context match. Preserve the serialized plan and hash.
+- Replacement plans and quarantine records from before WordPress Studio
+  support may match their original context without the new implicit user
+  default when its directory is still absent. Resolve home as inventory does
+  and preserve the raw environment values in saved fingerprints. Require all
+  other roots, exposures and owner evidence. Existing or unreadable
+  directories and explicit profile entries require the normal context match.
+  Preserve the serialized record and hash.
 
 - Saved revision updates use schema 2 replacement plans, retaining the recorded
   base and explicit local-change/pin review. Keep schema 1 recorded-restore

@@ -18,6 +18,22 @@ public sealed class ScanRootResolver
     public static readonly ImmutableArray<(string HomeRelativePath, string AgentHint)> UserSeeds =
         Seeds(project: false).Add((".codex/skills", "codex"));
 
+    internal static ScanRoot? AbsentWordPressStudioDefault(InventorySnapshot inventory, string home, CancellationToken token)
+    {
+        if (!Path.IsPathFullyQualified(home)) return null;
+        var path = Path.Combine(home, ".studio", "skills");
+        var defaults = inventory.ConfiguredRoots.Where(root =>
+            root is { Scope: Scope.User, AgentHint: "wp-studio", Profile: null, Managed: false, DirectSkill: false }
+            && root.Context is { } context && PathIdentity.Equals(context, home)
+            && PathIdentity.Equals(root.Path, path)).Take(2).ToArray();
+        if (defaults.Length != 1 || inventory.ScannedRoots.Any(root => PathIdentity.Equals(root.Path, path))) return null;
+        token.ThrowIfCancellationRequested();
+        try { _ = File.GetAttributes(path); }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { return defaults[0]; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+        return null;
+    }
+
     private static ImmutableArray<(string, string)> Seeds(bool project) => GhPlacementCatalog.Entries
         .GroupBy(entry => project ? entry.ProjectDirectory : entry.UserDirectory, StringComparer.Ordinal)
         .Select(group => (group.Key, group.Key is ".agents/skills" or ".config/agents/skills" ? "agents"

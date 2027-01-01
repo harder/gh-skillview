@@ -1,4 +1,7 @@
 using System.Drawing;
+using SkillView.Gh;
+using SkillView.Inventory;
+using SkillView.Logging;
 using SkillView.Subprocess;
 using Terminal.Gui.Input;
 using Terminal.Gui.Drivers;
@@ -91,13 +94,17 @@ internal sealed class InstallAgentSelection
     internal IReadOnlyList<string> Selected => InstallAgentCatalog.Entries
         .Where((_, i) => Boxes[i].Value == CheckState.Checked).Select(entry => entry.GhId).ToArray();
 
-    internal static HashSet<string> Detect(ProcessRunner context)
+    internal static async Task<HashSet<string>> DetectAsync(ProcessRunner context, string ghPath, Logger logger,
+        CancellationToken token)
     {
-        var home = context.GetEffectiveEnvironmentVariable(OperatingSystem.IsWindows() ? "USERPROFILE" : "HOME")
-            ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        home = Path.GetFullPath(home, context.EffectiveWorkingDirectory);
+        var home = LocalInventoryService.EffectiveHomeDirectory(context, context.EffectiveWorkingDirectory);
         string? Config(string key) => context.GetEffectiveEnvironmentVariable(key) is { Length: > 0 } path
             ? Path.GetFullPath(path, context.EffectiveWorkingDirectory) : null;
-        return InstallAgentCatalog.DetectInstalledGhIds(home, Config("PI_CODING_AGENT_DIR"), Config("CLAUDE_CONFIG_DIR"));
+        var detected = InstallAgentCatalog.DetectInstalledGhIds(home, Config("PI_CODING_AGENT_DIR"), Config("CLAUDE_CONFIG_DIR"));
+        if (detected.Contains(GhSkillInstallService.WordPressStudioAgent)
+            && !GhSkillInstallService.SupportsWordPressStudio(
+                await new GhBinaryLocator(context, logger).GetVersionAsync(ghPath, token).ConfigureAwait(false)))
+            detected.Remove(GhSkillInstallService.WordPressStudioAgent);
+        return detected;
     }
 }

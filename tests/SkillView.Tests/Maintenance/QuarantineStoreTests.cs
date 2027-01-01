@@ -3,6 +3,7 @@ using SkillView.Inventory;
 using SkillView.Inventory.Models;
 using SkillView.Logging;
 using SkillView.Maintenance;
+using SkillView.Subprocess;
 using Xunit;
 
 namespace SkillView.Tests.Maintenance;
@@ -40,6 +41,33 @@ public sealed class QuarantineStoreTests : IDisposable
         var review = Store.Preview(target, inventory, Token);
         var result = Store.Apply(target, inventory, review.ReviewFingerprint, true, Token);
         Assert.True(result.Succeeded, result.Message); return result;
+    }
+
+    [Fact]
+    public void PreviousQuarantineRecordCanUndoWhenTheNewStudioDefaultIsAbsent()
+    {
+        var result = Apply();
+        var home = Path.Combine(temporary.FullName, "home");
+        var studio = new ScanRoot(Path.Combine(home, ".studio", "skills"), Scope.User, "wp-studio") { Context = home };
+        var inventory = Inventory();
+        var current = inventory with { ConfiguredRoots = inventory.ConfiguredRoots.Add(studio) };
+        var logger = new Logger();
+        var runner = new ProcessRunner(logger, environment: new Dictionary<string, string>
+        {
+            ["HOME"] = "home",
+            ["USERPROFILE"] = "home"
+        }, defaultWorkingDirectory: temporary.FullName);
+        var store = new QuarantineStore(State, logger, runner: runner);
+        Assert.True(store.Undo(result.Id, current, false, Token).Succeeded);
+
+        Directory.CreateDirectory(studio.Path);
+        Assert.Throws<IOException>(() => store.Undo(result.Id, current, true, Token));
+        Assert.True(Directory.Exists(result.RetainedPath));
+        Directory.Delete(studio.Path);
+
+        var restored = store.Undo(result.Id, current, true, Token);
+        Assert.True(restored.Succeeded, restored.Message);
+        Assert.Equal(new byte[] { 0, 255, 3 }, File.ReadAllBytes(Path.Combine(Payload, "data")));
     }
 
     [Fact]

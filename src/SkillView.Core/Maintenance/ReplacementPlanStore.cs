@@ -568,22 +568,9 @@ internal sealed partial class ReplacementPlanStore(string root, Logger logger, A
 
         // Builds before gh 2.106.1 support did not include the WordPress Studio default.
         // Reproduce that fingerprint only while the exact new default is still missing.
-        var home = runner?.GetEffectiveEnvironmentVariable(OperatingSystem.IsWindows() ? "USERPROFILE" : "HOME");
-        if (string.IsNullOrEmpty(home) || !Path.IsPathFullyQualified(home)) return false;
-        var path = Path.Combine(home, ".studio", "skills");
-        var defaults = inventory.ConfiguredRoots.Where(root =>
-            root is { Scope: Scope.User, AgentHint: "wp-studio", Profile: null, Managed: false, DirectSkill: false }
-            && root.Context is { } context && PathIdentity.Equals(context, home)
-            && PathIdentity.Equals(root.Path, path)).ToArray();
-        if (defaults.Length != 1 || inventory.ScannedRoots.Any(root => PathIdentity.Equals(root.Path, path))) return false;
-        token.ThrowIfCancellationRequested();
-        try { _ = File.GetAttributes(path); }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
-        {
-            return Context(subject, inventory, token, id, owner, defaults[0]) == plan.ContextFingerprint;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
-        return false;
+        var home = LocalInventoryService.EffectiveHomeDirectory(runner, runner?.EffectiveWorkingDirectory ?? Environment.CurrentDirectory);
+        return ScanRootResolver.AbsentWordPressStudioDefault(inventory, home, token) is { } missing
+            && Context(subject, inventory, token, id, owner, missing) == plan.ContextFingerprint;
     }
 
     private string Context(InstalledSkill target, InventorySnapshot inventory, CancellationToken token,

@@ -103,6 +103,10 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   don't revert to a fixed-row/fixed-height layout, the catalog is too long to
   fit on screen unscrolled.
 
+- An automatically detected WordPress Studio installation becomes a default
+  selection only with gh 2.106.1 or later. Explicit Studio installs require
+  the same version even when a custom directory supplies placement.
+
 - Install flows default to `--agent universal` (not blank) when the user
   hasn't explicitly checked any agent checkboxes — `InstallConfirmModal.
   DefaultAgents`, shared by `InstallScreen` and `RepoSkillPickerModal` (via

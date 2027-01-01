@@ -189,14 +189,16 @@ def audit_receipt(spec, identity, rid):
     streams = audit_streams(directory)
     exit_record = json.loads(regular_bytes(directory / 'exit.json', 4096))
     clean_audit(streams, exit_record)
-    command = json.loads(regular_bytes(directory / 'command.json', 32768))
+    command_bytes = regular_bytes(directory / 'command.json', 32768)
+    command = json.loads(command_bytes)
     if (set(command) != {'argv', 'cwd', 'pid', 'deadlineSeconds'}
             or command['argv'] != audit_command()
             or not isinstance(command['cwd'], str) or not Path(command['cwd']).is_absolute()
             or type(command['pid']) is not int or command['pid'] <= 0 or command['deadlineSeconds'] != 600):
         raise ValueError('Historical audit used an unexpected restore command')
-    return dict(schema=2, sourceInputs=identity, sdkActual=identity['sdk'], rid=rid,
+    return dict(schema=3, sourceInputs=identity, sdkActual=identity['sdk'], rid=rid,
                 currentCommit=git('rev-parse', 'HEAD'), run=os.environ['GITHUB_RUN_ID'],
+                commandSha256=hashlib.sha256(command_bytes).hexdigest(),
                 stdoutSha256=hashlib.sha256(streams['stdout']).hexdigest(),
                 stderrSha256=hashlib.sha256(streams['stderr']).hexdigest())
 

@@ -320,6 +320,9 @@ class NativeProofInputsTests(unittest.TestCase):
         native.write_json(audit, valid)
         command = directory / 'command.json'
         argv = json.loads(command.read_text())
+        native.write_json(command, {**argv, 'cwd': str(self.root)})
+        with self.assertRaisesRegex(ValueError, 'stale or mixed-source'):
+            native.verify_producer(binary.parent, self.spec, 'cache-key', 'linux-x64', identity)
         argv['argv'].append('-p:NuGetAudit=false')
         native.write_json(command, argv)
         with self.assertRaisesRegex(ValueError, 'unexpected restore command'):

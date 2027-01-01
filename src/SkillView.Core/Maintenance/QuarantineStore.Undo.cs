@@ -140,8 +140,16 @@ internal sealed partial class QuarantineStore
             || !inventory.ScannedRoots.Any(scan => scan.Scope == Scope.Custom && OwnershipPath.Same(scan.Path, record.RootPath)))
             throw new IOException("Recovery requires the same explicit custom scan root and complete inventory.");
         if (inventory.OwnershipRecords.Any(claim => claim.Diagnostic is not null || claim.Describes(original))
-            || ContextFingerprint(original, inventory, record.InstallationId) != record.ContextFingerprint)
+            || !MatchesSavedContext(original, record, inventory, token))
             throw new IOException("Ownership/discovery context changed; review recovery instead of guessing.");
+    }
+
+    private bool MatchesSavedContext(InstalledSkill original, QuarantineRecord record, InventorySnapshot inventory, CancellationToken token)
+    {
+        if (ContextFingerprint(original, inventory, record.InstallationId) == record.ContextFingerprint) return true;
+        var home = LocalInventoryService.EffectiveHomeDirectory(runner, runner?.EffectiveWorkingDirectory ?? Environment.CurrentDirectory);
+        return ScanRootResolver.AbsentWordPressStudioDefault(inventory, home, token) is { } missing
+            && ContextFingerprint(original, inventory, record.InstallationId, missing) == record.ContextFingerprint;
     }
 
     private static void VerifyOriginalContext(QuarantineRecord record, CancellationToken token)

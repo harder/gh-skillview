@@ -275,6 +275,14 @@ public sealed class LocalInventoryService
         return new GhCapture(records.Records, stopwatch.Elapsed, records.Succeeded, records.Error);
     }
 
+    internal static string EffectiveHomeDirectory(ProcessRunner? runner, string currentDirectory)
+    {
+        var name = OperatingSystem.IsWindows() ? "USERPROFILE" : "HOME";
+        var value = runner is null ? Environment.GetEnvironmentVariable(name) : runner.GetEffectiveEnvironmentVariable(name);
+        return value is { Length: > 0 } ? Path.GetFullPath(value, currentDirectory)
+            : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    }
+
     private LocalCapture CaptureLocal(Options options, CancellationToken cancellationToken, string? activeProject, string? contextError, string currentDirectory)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -282,8 +290,7 @@ public sealed class LocalInventoryService
         if (contextError is not null) inaccessible.Add("gh project context unobserved: " + contextError);
         string? EnvironmentPath(string name) => _contextRunner.GetEffectiveEnvironmentVariable(name) is { Length: > 0 } value
             ? Path.GetFullPath(value, currentDirectory) : null;
-        var home = EnvironmentPath(OperatingSystem.IsWindows() ? "USERPROFILE" : "HOME")
-            ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var home = EffectiveHomeDirectory(_contextRunner, currentDirectory);
         var configuration = new ScanRootConfiguration();
         if (contextError is not null) configuration.MarkIncomplete();
         var roots = _resolver.ResolveWithCancellation(new ScanRootResolver.Options(

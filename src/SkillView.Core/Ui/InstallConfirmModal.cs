@@ -366,7 +366,7 @@ internal sealed class InstallConfirmModal
                 using var deadline = new SkillView.Threading.CancellationSource(token, TimeSpan.FromSeconds(15),
                     SkillView.Threading.CancellationCallbackReporter.For(_logger, "install preparation"));
                 var preparationToken = deadline.Token;
-                var detected = InstallAgentSelection.Detect(_runner);
+                var detected = await InstallAgentSelection.DetectAsync(_runner, _ghPath, _logger, preparationToken).ConfigureAwait(false);
                 var project = await GhPlacementCatalog.ProjectRootAsync(
                     _runner, new(), _runner.EffectiveWorkingDirectory, preparationToken).ConfigureAwait(false);
                 var hasProject = InstallAgentCatalog.HasProjectScopeCandidate(project);
