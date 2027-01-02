@@ -102,8 +102,8 @@ with tempfile.TemporaryDirectory(prefix='skillview-disk-full-tools-') as tempora
         shutil.copy2(scripts / name, tools / name)
     legacy_command = ''
     if args.legacy_app:
-        baseline = ('c919199a6861b9aaf9301e31c4b2945e098da799' if args.local_reimport else
-                    '0dba59be59776e6e654123aa1ce1e5496074763e' if args.unpin_only else REVIEWED_MERGE_BASELINE)
+        baseline = ('cb881a6e33bb4c9453dc5c556a6127f04bc4f4c3' if args.local_reimport else
+                    'cf4ef5a35aaa28f8dc0b144804d183fcabf1132a' if args.unpin_only else REVIEWED_MERGE_BASELINE)
         checkout, old_app = args.legacy_checkout.resolve(), args.legacy_app.resolve()
         assert old_app.is_relative_to(checkout), 'Baseline binary must be beneath its exact source checkout'
         observed = subprocess.check_output(['git', '-C', str(checkout), 'rev-parse', 'HEAD'], text=True).strip()
@@ -127,7 +127,7 @@ apt-get update -qq > /proof-results/container-tools.log 2>&1
 apt-get install -y -qq python3 git >> /proof-results/container-tools.log 2>&1
 ''' + proof_command)
     tool_hashes = {str(path.relative_to(tools)): digest(path) for path in sorted(tools.rglob('*')) if path.is_file()}
-    (output / 'inputs.json').write_text(json.dumps(dict(sdkImage='mcr.microsoft.com/dotnet/sdk:10.0.402',
+    (output / 'inputs.json').write_text(json.dumps(dict(sdkImage='mcr.microsoft.com/dotnet/sdk:11.0.101',
         platform=args.platform, proofKind='local-reimport' if args.local_reimport else 'standalone-unpin' if args.unpin_only else 'real-enospc',
         hashes=tool_hashes, fixtureTmpfsBytes=64 * 1024 * 1024,
         oversizedNegativeTmpfsBytes=None if non_filling else 256 * 1024 * 1024,
@@ -144,7 +144,7 @@ apt-get install -y -qq python3 git >> /proof-results/container-tools.log 2>&1
         command += ['--tmpfs', '/proof-too-large:rw,size=256m,mode=700']
     if args.platform:
         command += ['--platform', args.platform]
-    command += ['mcr.microsoft.com/dotnet/sdk:10.0.402', 'sh', '/proof-tools/entry.sh', '/proof-tools/app/' + app.name]
+    command += ['mcr.microsoft.com/dotnet/sdk:11.0.101', 'sh', '/proof-tools/entry.sh', '/proof-tools/app/' + app.name]
     env = os.environ.copy()
     if not args.local_reimport:
         env['GH_TOKEN'] = env.get('GH_TOKEN') or env['GITHUB_TOKEN']

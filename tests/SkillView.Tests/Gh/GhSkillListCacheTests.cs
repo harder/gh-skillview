@@ -155,7 +155,8 @@ public sealed class GhSkillListCacheTests
             ttl: TimeSpan.FromMinutes(1),
             onCallbackException: ex => reported = ex);
         var loaderStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var cancellationObserved = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseCleanup = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var testCancellation = TestContext.Current.CancellationToken;
 
         var lookup = cache.GetOrLoadAsync(
             "/usr/bin/gh",
@@ -166,29 +167,29 @@ public sealed class GhSkillListCacheTests
                 using var registration = cancellationToken.Register(() =>
                     throw new InvalidOperationException("callback failed"));
                 loaderStarted.TrySetResult();
-                try
-                {
-                    await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
-                    throw new InvalidOperationException("unreachable");
-                }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                {
-                    cancellationObserved.TrySetResult();
-                    throw;
-                }
+                // Keep the registration alive until invalidation has drained the callbacks.
+                await releaseCleanup.Task.WaitAsync(testCancellation);
+                cancellationToken.ThrowIfCancellationRequested();
+                throw new InvalidOperationException("unreachable");
             },
-            TestContext.Current.CancellationToken);
+            testCancellation);
 
-        await loaderStarted.Task.WaitAsync(TestContext.Current.CancellationToken);
-        var exception = Record.Exception(cache.Invalidate);
+        try
+        {
+            await loaderStarted.Task.WaitAsync(testCancellation);
+            Assert.Null(Record.Exception(cache.Invalidate));
+            Assert.False(lookup.IsCompleted);
+            var failure = Assert.IsType<InvalidOperationException>(
+                Assert.Single(Assert.IsType<AggregateException>(reported).InnerExceptions));
+            Assert.Equal("callback failed", failure.Message);
+        }
+        finally
+        {
+            releaseCleanup.SetResult();
+        }
 
-        Assert.Null(exception);
-        await cancellationObserved.Task.WaitAsync(TestContext.Current.CancellationToken);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => lookup);
         Assert.False(cache.TryGet("/usr/bin/gh", null, null, out _));
-        var failure = Assert.IsType<InvalidOperationException>(
-            Assert.Single(Assert.IsType<AggregateException>(reported).InnerExceptions));
-        Assert.Equal("callback failed", failure.Message);
     }
 
     [Fact]

@@ -91,7 +91,17 @@ public sealed class UnixSecureRemovalBackendTests : IDisposable
         if (OperatingSystem.IsWindows()) return;
         var path = Path.Combine(_tempRoot, "metadata");
         File.WriteAllText(path, "content");
-        using (var stream = RegularFileInspection.Open(path)) Assert.Equal(7, stream.Length);
+        using (var stream = RegularFileInspection.Open(path))
+        {
+            Assert.Equal(7, stream.Length);
+            var bytes = new byte[7];
+            stream.ReadExactly(bytes);
+            Assert.Equal("content"u8.ToArray(), bytes);
+            stream.Position = 0;
+            Array.Clear(bytes);
+            stream.ReadExactly(bytes);
+            Assert.Equal("content"u8.ToArray(), bytes);
+        }
         var link = Path.Combine(_tempRoot, "link");
         File.CreateSymbolicLink(link, path);
         Assert.Throws<IOException>(() => RegularFileInspection.Open(link));

@@ -364,7 +364,7 @@ internal sealed partial class ReplacementPlanStore(string root, Logger logger, A
     {
         var subject = ExecutionSubject(plan);
         inventory = Admit(subject, inventory, token, plan, owner);
-        if (Context(subject, inventory, token, plan.Subject.InstallationId, owner) != plan.ContextFingerprint)
+        if (!MatchesSavedContext(plan, subject, inventory, token, owner))
             throw new IOException("Ownership, exposures or configured roots changed; the saved plan needs renewed review.");
         operation.ValidateLocation(token);
         if (plan.Revision?.RecordedBase is { } baseline)
@@ -560,11 +560,25 @@ internal sealed partial class ReplacementPlanStore(string root, Logger logger, A
         }
     }
 
-    private string Context(InstalledSkill target, InventorySnapshot inventory, CancellationToken token, string? fixedId = null, OwnerContext? owner = null)
+    private bool MatchesSavedContext(ReplacementPlan plan, InstalledSkill subject, InventorySnapshot inventory,
+        CancellationToken token, OwnerContext? owner)
+    {
+        var id = plan.Subject.InstallationId;
+        if (Context(subject, inventory, token, id, owner) == plan.ContextFingerprint) return true;
+
+        // Builds before gh 2.106.1 support did not include the WordPress Studio default.
+        // Reproduce that fingerprint only while the exact new default is still missing.
+        var home = LocalInventoryService.EffectiveHomeDirectory(runner, runner?.EffectiveWorkingDirectory ?? Environment.CurrentDirectory);
+        return ScanRootResolver.AbsentWordPressStudioDefault(inventory, home, token) is { } missing
+            && Context(subject, inventory, token, id, owner, missing) == plan.ContextFingerprint;
+    }
+
+    private string Context(InstalledSkill target, InventorySnapshot inventory, CancellationToken token,
+        string? fixedId = null, OwnerContext? owner = null, ScanRoot? omittedRoot = null)
     {
         token.ThrowIfCancellationRequested();
         ValidateOwners(target, token, owner);
-        var roots = inventory.ConfiguredRoots.OrderBy(scan => scan.Path, StringComparer.Ordinal).ToArray();
+        var roots = inventory.ConfiguredRoots.Where(scan => scan != omittedRoot).OrderBy(scan => scan.Path, StringComparer.Ordinal);
         using var bytes = new MemoryStream();
         using (var writer = new BinaryWriter(bytes, System.Text.Encoding.UTF8, true))
         {

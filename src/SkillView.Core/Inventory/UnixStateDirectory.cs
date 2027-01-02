@@ -404,6 +404,7 @@ internal sealed partial class UnixSecureRemovalBackend
             if (fileIdentity.FileType != 0x8000 || (fileIdentity.Mode & 0xFFF) != 0x180)
                 throw new IOException("State entry must be a private regular file.");
             CheckStateOwner(buffer.Pointer);
+            MakeVerifiedRegularFileBlocking(native, token);
             if (OperatingSystem.IsMacOS())
             {
                 CheckPrivateStateAcl(native);

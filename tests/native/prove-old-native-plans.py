@@ -17,7 +17,7 @@ import tempfile
 import threading
 import time
 
-BASELINE = '0dba59be59776e6e654123aa1ce1e5496074763e'
+BASELINE = 'cf4ef5a35aaa28f8dc0b144804d183fcabf1132a'
 OLD_REVISION = '33789149b9def6b66ddf247438a79fac94e22074'
 
 

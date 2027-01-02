@@ -37,6 +37,7 @@ internal sealed partial class UnixSecureRemovalBackend
             native = CreateHandle(descriptor, "open existing registry failed");
             using var buffer = new StatBuffer();
             if (ReadStat(native, buffer.Pointer).FileType != 0x8000) throw new IOException("Registry must be a regular non-link file.");
+            MakeVerifiedRegularFileBlocking(native, token);
             if (RetryOnInterrupted(() => { token.ThrowIfCancellationRequested(); return StateNative.flock(native.FileDescriptor, 2 | 4); }) != 0)
                 throw new IOException(LastError("gh registry is already locked"));
             locked = true;

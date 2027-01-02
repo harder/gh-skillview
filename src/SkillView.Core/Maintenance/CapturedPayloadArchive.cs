@@ -46,7 +46,7 @@ internal sealed partial record CapturedPayloadArchive(PayloadSnapshot Snapshot,
             var blob = $"entry-{entries.Count:D5}";
             using var destination = archive.OpenFile(blob, false, token);
             using var link = item.Kind == "link"
-                ? new MemoryStream(item.LinkBytes ?? throw new IOException("Raw captured link bytes are missing."), false) : null;
+                ? new ReadOnlyMemoryStream(item.LinkBytes ?? throw new IOException("Raw captured link bytes are missing.")) : null;
             var input = link ?? item.Content ?? throw new IOException("Captured content is missing.");
             var bytes = CopyVerified(input, destination, entry.ContentHash,
                 entry.Kind == "file" ? entry.Bytes : Math.Min(64 * 1024, PayloadSnapshot.MaxBytes - stored),

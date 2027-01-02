@@ -36,11 +36,11 @@ public sealed partial class SharedReplacementRevisionTests : IDisposable
         File.WriteAllText(Registry, OriginalRegistry);
     }
     public void Dispose() => temporary.Delete(true);
-    private ReplacementPlanStore Store(Action<string>? checkpoint = null, string? stateRoot = null) => new(stateRoot ?? State, new Logger(), checkpoint,
+    private ReplacementPlanStore Store(Action<string>? checkpoint = null, string? stateRoot = null, bool relativeHome = false) => new(stateRoot ?? State, new Logger(), checkpoint,
         new ProcessRunner(new Logger(), environment: new Dictionary<string, string>
         {
-            ["HOME"] = Home,
-            ["USERPROFILE"] = Home,
+            ["HOME"] = relativeHome ? "home" : Home,
+            ["USERPROFILE"] = relativeHome ? "home" : Home,
             ["XDG_STATE_HOME"] = Path.Combine(Home, "xdg")
         }, defaultWorkingDirectory: temporary.FullName));
     private InventorySnapshot Inventory()
@@ -77,6 +77,28 @@ public sealed partial class SharedReplacementRevisionTests : IDisposable
         return (store ?? Store()).PlanUpdateAsync(Assert.Single(inventory.Skills), inventory, Source, Stage, Base, false, Token);
     }
     private byte[] Selected() => GhRegistryEditor.CaptureEntry(File.ReadAllBytes(Registry), "demo", Token).Bytes;
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ExistingPlanAcceptsOnlyTheMissingWordPressStudioDefault(bool relativeHome)
+    {
+        var store = Store(relativeHome: relativeHome);
+        var plan = await Plan(store);
+        var frozen = File.ReadAllBytes(plan.PlanPath);
+        var inventory = Inventory();
+        var studio = new ScanRoot(Path.Combine(Home, ".studio", "skills"), Scope.User, "wp-studio") { Context = Home };
+        var current = inventory with { ConfiguredRoots = inventory.ConfiguredRoots.Add(studio) };
+        Assert.Equal(plan.PlanFingerprint, store.Inspect(plan.Id, current, Token).PlanFingerprint);
+
+        var withProfile = current with { ConfiguredRoots = current.ConfiguredRoots.Add(studio with { Profile = "explicit" }) };
+        Assert.Contains("configured roots changed", Assert.Throws<IOException>(() => store.Inspect(plan.Id, withProfile, Token)).Message);
+
+        Directory.CreateDirectory(studio.Path);
+        Assert.Contains("configured roots changed", Assert.Throws<IOException>(() => store.Inspect(plan.Id, current, Token)).Message);
+        Assert.Equal(frozen, File.ReadAllBytes(plan.PlanPath));
+        Assert.False(Directory.Exists(plan.RetainedPath));
+    }
 
     private SavedUpdateCoordinator Coordinator(ReplacementPlanStore store)
     {

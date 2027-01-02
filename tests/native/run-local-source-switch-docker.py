@@ -158,7 +158,7 @@ python3 /proof-tools/prove-local-source-switch.py --app "$1" --proof-host /proof
             + ' --output /proof-results/old-native-reimport-proof.json\n' + schema6_command)
         tool_hashes = {str(path.relative_to(tools)): digest(path) for path in sorted(tools.rglob('*')) if path.is_file()}
         (output / 'inputs.json').write_text(json.dumps(dict(schemaVersion=1, proofKind='local-source-switch',
-            sdkImage='mcr.microsoft.com/dotnet/sdk:10.0.402', platform=args.platform,
+            sdkImage='mcr.microsoft.com/dotnet/sdk:11.0.101', platform=args.platform,
             hashes=tool_hashes, frozenSchema5Source=baseline, frozenSchema6Source=schema6_baseline,
             fixturePlacement='private-container-root-mount',
             fixtureTmpfsBytes=None, privilegedMetadataRequired=True, authenticationPassed=False,
@@ -168,7 +168,7 @@ python3 /proof-tools/prove-local-source-switch.py --app "$1" --proof-host /proof
                    '--mount', f'type=bind,src={tools},dst=/proof-tools,readonly',
                    '--mount', f'type=bind,src={output},dst=/proof-results',
                    '--env', 'DOTNET_EnableDiagnostics=0',
-                   'mcr.microsoft.com/dotnet/sdk:10.0.402', 'sh', '/proof-tools/entry.sh', '/proof-tools/app/' + app.name]
+                   'mcr.microsoft.com/dotnet/sdk:11.0.101', 'sh', '/proof-tools/entry.sh', '/proof-tools/app/' + app.name]
         process = None
         try:
             with (output / 'docker.log').open('w') as log:

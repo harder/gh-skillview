@@ -396,6 +396,25 @@ class ProofAndWorkflowGuards(unittest.TestCase):
         blocks = re.split(r'(?=^      - )', text, flags=re.M)
         observed = [b for b in blocks if b.startswith('      - name: Observe API budget ')]
         self.assertEqual(len(observed), len(budget.STAGES))
+        minimum_gh = '.ci-native/gh-minimum/gh'
+        current_host_gh = '          proof_gh_path="$(command -v gh)"\n'
+        tool_edits = {
+            **{index: (f'          proof_gh_path="{minimum_gh}${{{{ matrix.ext }}}}"\n', current_host_gh)
+               for index in (8, 16, 17)},
+            14: (f'          proof_gh_legacy="{minimum_gh}${{{{ matrix.ext }}}}"\n',
+                 '          proof_gh_current=".ci-native/gh-current/gh${{ matrix.ext }}"\n'),
+            15: (f'--gh "{minimum_gh}" --extra-gh ".ci-native/gh-current/gh"',
+                 f'--gh ".ci-native/gh-current/gh" --extra-gh "{minimum_gh}"'),
+            18: (f'          proof_gh_path="{minimum_gh}"\n', current_host_gh),
+        }
+        for index, (reviewed, previous) in tool_edits.items():
+            block, = [block for block in blocks if f'        id: api_primary_{index:02}\n' in block]
+            self.assertEqual(block.count(reviewed), 1)
+            replacement = block.replace(reviewed, previous)
+            if index == 14:
+                self.assertEqual(replacement.count('"$proof_gh_legacy"'), 2)
+                replacement = replacement.replace('"$proof_gh_legacy"', '"$proof_gh_current"')
+            blocks[blocks.index(block)] = replacement
         restored = ''.join(b for b in blocks if b not in observed)
         restored = re.sub(r'^        id: api_primary_\d{2}\n', '', restored, flags=re.M)
         self.assertEqual(restored.count('            dist/api-budget/api-budget-*.json\n'), 1)
@@ -428,9 +447,22 @@ class ProofAndWorkflowGuards(unittest.TestCase):
         self.assertEqual(restored.count(scheduling), 1)
         restored = restored.replace(scheduling, '      # Keep the original four-runner/API ceiling; schedule expensive Windows families first.\n      max-parallel: 4\n')
         # The reviewed current gh host changes independently of the frozen proof bodies.
-        current_gh = "          python tests/native/prepare-gh-proof-tool.py --version 2.105.0 --rid '${{ matrix.rid }}' --output \".ci-native/gh-current\"\n"
+        current_gh = "          python tests/native/prepare-gh-proof-tool.py --version 2.108.0 --rid '${{ matrix.rid }}' --output \".ci-native/gh-current\"\n"
         self.assertEqual(restored.count(current_gh), 1)
-        restored = restored.replace(current_gh, current_gh.replace('2.105.0', '2.103.3'))
+        restored = restored.replace(current_gh, current_gh.replace('2.108.0', '2.103.3'))
+        # Normalize the reviewed dependency-review action pin outside the native proof jobs.
+        dependency_review = '        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1\n'
+        self.assertEqual(restored.count(dependency_review), 1)
+        restored = restored.replace(dependency_review, '        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0\n')
+        historical_sdk = "      - name: Install the serviced historical producer SDK alongside the current SDK\n        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0\n        with:\n          global-json-file: global.json\n          dotnet-version: '10.0.405'\n"
+        self.assertEqual(restored.count(historical_sdk), 1)
+        restored = restored.replace(historical_sdk, '      - name: Install exact historical SDKs without changing frozen globals or locks\n        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0\n        with:\n          # setup-dotnet installs these beside the current global.json SDK.\n          global-json-file: global.json\n          dotnet-version: |\n            10.0.402\n            10.0.113\n')
+        # Current proof-host locations change with the target framework.
+        current_host = 'tests/SkillView.MaintenanceProof/bin/Release/net11.0'
+        self.assertEqual(restored.count(current_host), 30)
+        restored = restored.replace(current_host, 'tests/SkillView.MaintenanceProof/bin/Release/net10.0')
+        self.assertEqual(restored.count('macos-26'), 5)
+        restored = restored.replace('macos-26', 'macos-15')
         self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), BASE_HASHES['.github/workflows/ci.yml'])
         native = text.split('  aot-proof:\n', 1)[1].split('  aot-smoke:\n', 1)[0]
         self.assertEqual(native.count('          - rid: '), 12)

@@ -122,7 +122,7 @@ public sealed partial class MaintenanceBackupStore
             if (count == 0) throw new IOException("Retained archive is truncated.");
             offset += count;
         }
-        using var frozen = new MemoryStream(retained, writable: false);
+        using var frozen = new ReadOnlyMemoryStream(retained);
         if (HashStream(frozen, length, token, lower: true) != record.ArchiveHash)
             throw new IOException("Archive hash differs from the captured journal.");
         CheckZipDirectoryBound(frozen, token);

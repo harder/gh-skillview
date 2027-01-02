@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace SkillView.Gh;
 
-// Placement contract from cli/cli v2.103.0 registry, checked unchanged through v2.105.0. This declares where gh
+// Placement contract from the cli/cli registry through v2.108.0. This declares where gh
 // writes; native agent loading/enablement is a separate observation.
 internal static class GhPlacementCatalog
 {
@@ -58,6 +58,7 @@ internal static class GhPlacementCatalog
         new("trae-cn", ".trae/skills", ".trae-cn/skills"),
         new("universal", ".agents/skills", ".agents/skills"),
         new("warp", ".agents/skills", ".agents/skills"),
+        new("wp-studio", ".agents/skills", ".studio/skills"),
         new("zencoder", ".zencoder/skills", ".zencoder/skills"),
     ];
 

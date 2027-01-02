@@ -25,7 +25,7 @@ public sealed class LinuxExposureOwnerLifetimeTests
         while (repository is not null && !File.Exists(Path.Combine(repository.FullName, "SkillView.sln"))) repository = repository.Parent;
         Assert.NotNull(repository);
         var configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
-        var host = Path.Combine(repository.FullName, "tests", "SkillView.MaintenanceProof", "bin", configuration, "net10.0", "SkillView.MaintenanceProof");
+        var host = Path.Combine(repository.FullName, "tests", "SkillView.MaintenanceProof", "bin", configuration, "net11.0", "SkillView.MaintenanceProof");
         Assert.True(File.Exists(host), "Required proof flag needs a prebuilt scoped MaintenanceProof host: " + host);
         var root = Directory.CreateTempSubdirectory("skillview-owner-lifetime-");
         try

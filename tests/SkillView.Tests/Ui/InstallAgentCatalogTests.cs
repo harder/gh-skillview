@@ -1,4 +1,7 @@
 using System.IO;
+using SkillView.Gh;
+using SkillView.Logging;
+using SkillView.Subprocess;
 using SkillView.Ui;
 using Xunit;
 
@@ -12,6 +15,39 @@ public sealed class InstallAgentCatalogTests : IDisposable
     {
         _homeDirectory = Path.Combine(Path.GetTempPath(), "skillview-agent-catalog-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_homeDirectory);
+    }
+
+    [Theory]
+    [InlineData("2.102.0", false)]
+    [InlineData("2.106.1", true)]
+    public async Task AutomaticStudioSelectionRequiresSupportedCliAndExplicitCustomInstallIsGuarded(string version, bool supportsStudio)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("The isolated fake gh uses a POSIX shell.");
+            return;
+        }
+        Directory.CreateDirectory(Path.Combine(_homeDirectory, ".studio"));
+        Directory.CreateDirectory(Path.Combine(_homeDirectory, ".copilot"));
+        var executable = Path.Combine(_homeDirectory, "gh");
+        var token = TestContext.Current.CancellationToken;
+        await File.WriteAllTextAsync(executable,
+            $"#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'gh version {version}'; else exit 91; fi\n", token);
+        File.SetUnixFileMode(executable, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        var logger = new Logger();
+        var runner = new ProcessRunner(logger, environment: new Dictionary<string, string> { ["HOME"] = _homeDirectory },
+            defaultWorkingDirectory: _homeDirectory);
+
+        var detected = await InstallAgentSelection.DetectAsync(runner, executable, logger, token);
+        Assert.Contains("github-copilot", detected);
+        Assert.Equal(supportsStudio, detected.Contains("wp-studio"));
+        if (!supportsStudio)
+        {
+            var result = await new GhSkillInstallService(runner, logger).InstallAsync(executable, "owner/repo", "demo",
+                new(Agents: ["wp-studio"], Path: Path.Combine(_homeDirectory, "custom")), token);
+            Assert.False(result.Succeeded);
+            Assert.Contains("requires GitHub CLI 2.106.1", result.ErrorMessage);
+        }
     }
 
     [Fact]

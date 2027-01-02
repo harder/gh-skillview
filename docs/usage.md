@@ -38,7 +38,9 @@ captures local inventory without checking remote authentication. Doctor checks
 authentication when opened; an explicit Discover search loads optional host/account
 context independently. These on-demand auth checks have a 30-second deadline and
 are canceled when you leave their view. Remote commands still use gh authentication and report their
-own failures. No startup update or remote skill scan runs.
+own failures. If a remote skill install reports a GraphQL authentication
+error, use `gh auth login` for the repository's host. Local inventory remains
+available while signed out. No startup update or remote skill scan runs.
 
 Startup checks the local inventory. If skills are found before you start
 interacting, it opens Installed and focuses the list. Otherwise it keeps the

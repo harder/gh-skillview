@@ -1,6 +1,6 @@
 # Running tests
 
-The solution runs on xunit v4's `dotnet test` integration with the .NET 10 SDK's
+The solution runs on xunit v4's `dotnet test` integration with the .NET 11 SDK's
 `Microsoft.Testing.Platform` runner (opted in via `global.json`'s `test.runner`).
 
 Install the exact SDK pinned in `global.json`. SDK roll-forward is disabled
@@ -10,8 +10,8 @@ that SDK, commit the updated lock files alongside `global.json`, and verify
 `dotnet restore --locked-mode` before building. CI and release workflows read
 the same `global.json`.
 
-The current pin is SDK 10.0.404 with runtime/AOT/linker 10.0.15; keep the target
-framework at `net10.0`. The intentional feature-band change includes all six
+The current pin is SDK 11.0.101 with runtime/AOT/linker 11.0.1; keep the target
+framework at `net11.0`. The intentional feature-band change includes all six
 regenerated locks. Install that exact private SDK rather than relying on an
 older distribution package, and verify all four native release targets.
 
@@ -68,7 +68,7 @@ is root-relative on Windows and correctly fails preparation admission.
 `--filter-not-trait`, or `--filter-query "query"` for the query-filter language.
 For a single exact method, use a four-segment query such as
 `--filter-query "/*/SkillView.Tests.Ui/SearchAgentMetadataLoaderTests/FilterAsync_TimeoutContainsCallbackFailure"`.
-On the .NET 10/xunit 4 integration, both simple and fully qualified
+On the .NET 11/xunit 4 integration, both simple and fully qualified
 `--filter-method` values have been observed to reach the runner but silently
 select zero tests; do not count such a run as verification. Do **not** use
 xunit's older single-dash console-runner
@@ -84,7 +84,7 @@ flags instead.
 - **UI-focused tests:** `dotnet test --project tests/SkillView.Tests/SkillView.Tests.csproj --filter-namespace "SkillView.Tests.Ui"`
 - **Resource stress tests:** `dotnet test --project tests/SkillView.Tests/SkillView.Tests.csproj --filter-class "SkillView.Tests.Ui.ResourceStressTests"`. These allocation/process tests are serialized through the `ResourceStress` collection.
 - **Contract tests:** require a real `gh` binary plus auth. CI runs them with `SKILLVIEW_CONTRACT_TESTS=true dotnet test --project tests/SkillView.Tests/SkillView.Tests.csproj --configuration Release --no-build --filter-trait "Category=Contract"` via `.github/workflows/contract-tests.yml`.
-- **PTY startup smoke:** opt-in only. Run `dotnet build`, then `SKILLVIEW_PTY_TESTS=true dotnet test --project tests/SkillView.Tests/SkillView.Tests.csproj --filter-trait "Category=PTY"`. The test uses the built `src/SkillView.App/bin/Debug/net10.0/<rid>/skillview` host under `/usr/bin/script`, supplies the terminal-probe responses that `script` itself cannot provide, and expects either `GH_TOKEN` or a working `gh auth token`. Keep failure cleanup bounded: terminate and wait for the child before reading redirected streams to EOF.
+- **PTY startup smoke:** opt-in only. Run `dotnet build`, then `SKILLVIEW_PTY_TESTS=true dotnet test --project tests/SkillView.Tests/SkillView.Tests.csproj --filter-trait "Category=PTY"`. The test uses the built `src/SkillView.App/bin/Debug/net11.0/<rid>/skillview` host under `/usr/bin/script`, supplies the terminal-probe responses that `script` itself cannot provide, and expects either `GH_TOKEN` or a working `gh auth token`. Keep failure cleanup bounded: terminate and wait for the child before reading redirected streams to EOF.
 - The contract-test workflow runs daily and on `workflow_dispatch` against
   **two required lanes**: the `GhBinaryLocator.MinimumVersion` (currently
   2.102.0) and the latest GitHub CLI release. A manual version override applies

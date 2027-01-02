@@ -126,7 +126,7 @@ Keep the SDK/runtime pins and lock files unchanged. Run sequentially:
 dotnet restore --locked-mode
 dotnet build src/SkillView.App/SkillView.App.csproj -c Release --no-restore
 python3 tools/measure_inventory.py \
-  --app src/SkillView.App/bin/Release/net10.0/linux-x64/skillview \
+  --app src/SkillView.App/bin/Release/net11.0/linux-x64/skillview \
   --expect-head "$(git rev-parse HEAD)" --samples 5
 ```
 
@@ -218,8 +218,8 @@ network. After building, run the native proof host and TUI together through:
 
 ```sh
 TMPDIR=/var/tmp python3 tests/native/prove-retained-history.py \
-  --app src/SkillView.App/bin/Debug/net10.0/linux-x64/skillview \
-  --proof tests/SkillView.MaintenanceProof/bin/Debug/net10.0/SkillView.MaintenanceProof \
+  --app src/SkillView.App/bin/Debug/net11.0/linux-x64/skillview \
+  --proof tests/SkillView.MaintenanceProof/bin/Debug/net11.0/SkillView.MaintenanceProof \
   --output /tmp/skillview-history-proof
 ```
 

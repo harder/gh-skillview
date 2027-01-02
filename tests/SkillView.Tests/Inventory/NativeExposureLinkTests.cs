@@ -1,8 +1,10 @@
 using System.Collections.Immutable;
-using System.Diagnostics;
 using SkillView.Inventory;
+using SkillView.Logging;
 using SkillView.Maintenance;
+using SkillView.Subprocess;
 using SkillView.Tests.Maintenance;
+using SkillView.Threading;
 using Xunit;
 
 namespace SkillView.Tests.Inventory;
@@ -83,7 +85,7 @@ public sealed class NativeExposureLinkTests : IDisposable
     [InlineData("absolute-parent")]
     [InlineData("relative-junction-no-dot")]
     [InlineData("absolute-junction-no-dot")]
-    public void WindowsRawWitnessMatchesNativeFollowAcrossDotAndReparseSpellings(string spelling)
+    public async Task WindowsRawWitnessMatchesNativeFollowAcrossDotAndReparseSpellings(string spelling)
     {
         if (!OperatingSystem.IsWindows())
         { Assert.Skip("Windows native raw-target/follow parity requires actual Windows execution."); return; }
@@ -96,7 +98,7 @@ public sealed class NativeExposureLinkTests : IDisposable
             var destination = spelling == "junction-before-parent"
                 ? Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(fixture.TargetRoot)!, "away", "deep")).FullName
                 : fixture.TargetRoot;
-            CreateWindowsJunction(alias, destination);
+            await CreateWindowsJunctionAsync(alias, destination);
         }
         // Declared before native leases so they close before removing this
         // known junction leaf; generic recursive fixture teardown must not walk it.
@@ -183,25 +185,18 @@ public sealed class NativeExposureLinkTests : IDisposable
         if (OperatingSystem.IsWindows()) WindowsPayloadMetadataTests.SetFixtureOwner(path);
     }
 
-    private static void CreateWindowsJunction(string link, string target)
+    private async Task CreateWindowsJunctionAsync(string link, string target)
     {
         // Same private mklink fixture convention as RemoveServiceTests, with
         // the system cmd and AutoRun disabled. Never interpolate shell input.
         foreach (var path in new[] { link, target })
             Assert.DoesNotContain(path, character => character is '&' or '|' or '<' or '>' or '%' or '!' or '"' or '\r' or '\n');
-        var start = new ProcessStartInfo(Path.Combine(System.Environment.SystemDirectory, "cmd.exe"))
-        { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = Path.GetDirectoryName(link)! };
-        foreach (var argument in new[] { "/d", "/c", "mklink", "/J", link, target }) start.ArgumentList.Add(argument);
-        using var process = Process.Start(start);
-        Assert.NotNull(process);
-        var stdout = process.StandardOutput.ReadToEndAsync(); var stderr = process.StandardError.ReadToEndAsync();
-        if (!process.WaitForExit(10000))
-        {
-            process.Kill(entireProcessTree: true); process.WaitForExit(10000);
-            Assert.Fail("Private junction fixture did not quiesce within its bound.");
-        }
-        Assert.Equal(0, process.ExitCode);
-        Assert.True(Task.WaitAll([stdout, stderr], 10000), "Private junction fixture streams did not drain.");
+        var logger = new Logger();
+        using var deadline = new CancellationSource(Token, TimeSpan.FromSeconds(30),
+            CancellationCallbackReporter.For(logger, "junction fixture"));
+        var result = await new ProcessRunner(logger).RunAsync(Path.Combine(System.Environment.SystemDirectory, "cmd.exe"),
+            ["/d", "/c", "mklink", "/J", link, target], Path.GetDirectoryName(link), deadline.Token);
+        Assert.True(result.Succeeded && result.ChildDrained, $"Private junction fixture failed: {result.StdErr}");
         Assert.True(PathResolver.IsSymlink(link));
     }
 

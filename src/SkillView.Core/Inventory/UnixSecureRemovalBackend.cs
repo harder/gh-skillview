@@ -13,6 +13,7 @@ internal sealed partial class UnixSecureRemovalBackend : ISecureRemovalBackend
     private const int MaxLinuxFinalPathCapacity = 32_768;
     private const string LinuxDeletedPathSuffix = " (deleted)";
     private const int MacAttributeBufferCapacity = 8_192;
+    private const int MacNonBlocking = 0x00000004;
     private const uint FileTypeMask = 0xF000;
     private const uint DirectoryType = 0x4000;
     private const uint SymlinkType = 0xA000;
@@ -49,13 +50,14 @@ internal sealed partial class UnixSecureRemovalBackend : ISecureRemovalBackend
         if (!IsRegularFileInspectionSupported) throw new IOException("Native regular-file inspection has no verified ABI on this platform.");
         using var buffer = new StatBuffer();
         var flags = OperatingSystem.IsMacOS()
-            ? 0x00000100 | 0x01000000 | 0x00000004
+            ? 0x00000100 | 0x01000000 | MacNonBlocking
             : LinuxOpenFlags.NoFollow | LinuxOpenFlags.CloseOnExec | LinuxOpenFlags.NonBlocking;
         var descriptor = OpenWithRetry(path, flags);
         if (descriptor < 0) throw new IOException(LastError("open payload file failed"));
         using var native = new SafeUnixHandle(descriptor);
         var identity = ReadStat(native, buffer.Pointer);
         if (identity.FileType != 0x8000) throw new IOException("payload entry is not a regular file");
+        MakeVerifiedRegularFileBlocking(native, CancellationToken.None);
         unixMode = (int)(identity.Mode & 0xFFF);
         var handle = new SafeFileHandle(new IntPtr(descriptor), ownsHandle: true);
         native.SetHandleAsInvalid();
@@ -172,6 +174,7 @@ internal sealed partial class UnixSecureRemovalBackend : ISecureRemovalBackend
                     using var child = OpenPayloadFile(current.Frame.Directory, entry.Value.Name);
                     var opened = ReadStat(child, buffer.Pointer);
                     if (!Matches(before, opened)) throw new IOException("payload file changed before open");
+                    MakeVerifiedRegularFileBlocking(child, token);
                     var duplicate = DupWithRetry(child.FileDescriptor);
                     if (duplicate < 0) throw new IOException("duplicate payload handle failed");
                     using var stream = new FileStream(new SafeFileHandle(new IntPtr(duplicate), ownsHandle: true), FileAccess.Read);
@@ -202,6 +205,7 @@ internal sealed partial class UnixSecureRemovalBackend : ISecureRemovalBackend
                     using var file = OpenPayloadFile(heldParent, parts[^1]);
                     if (!Matches(observation.Identity, ReadStat(file, buffer.Pointer)))
                         throw new IOException("payload file changed before completion verification");
+                    MakeVerifiedRegularFileBlocking(file, token);
                     var duplicate = DupWithRetry(file.FileDescriptor);
                     if (duplicate < 0) throw new IOException("duplicate payload file failed");
                     using var stream = new FileStream(new SafeFileHandle(new IntPtr(duplicate), ownsHandle: true), FileAccess.Read);
@@ -227,10 +231,35 @@ internal sealed partial class UnixSecureRemovalBackend : ISecureRemovalBackend
         finally { while (frames.Count > 0) frames.Pop().Frame.Dispose(); }
     }
 
+    // Keep O_NONBLOCK during open so an unexpected FIFO cannot block admission.
+    // Only clear it after validating the type and identity of the owned handle.
+    private static void MakeVerifiedRegularFileBlocking(SafeUnixHandle handle, CancellationToken token)
+    {
+        const int getFileStatus = 3;
+        const int setFileStatus = 4;
+        var nonBlocking = OperatingSystem.IsMacOS() ? MacNonBlocking : LinuxOpenFlags.NonBlocking;
+        var flags = RetryOnInterrupted(() =>
+        {
+            token.ThrowIfCancellationRequested();
+            return FileControlWithValue(handle.FileDescriptor, getFileStatus, 0);
+        });
+        if (flags < 0) throw new IOException(LastError("read verified regular file status failed"));
+        if ((flags & nonBlocking) != 0 && RetryOnInterrupted(() =>
+        {
+            token.ThrowIfCancellationRequested();
+            return FileControlWithValue(handle.FileDescriptor, setFileStatus, flags & ~nonBlocking);
+        }) != 0)
+            throw new IOException(LastError("set verified regular file status failed"));
+    }
+
+    private static int FileControlWithValue(int descriptor, int command, int value) => OperatingSystem.IsMacOS()
+        ? UnixNative.fcntl_with_value_macos(descriptor, command, 0, 0, 0, 0, 0, 0, value)
+        : UnixNative.fcntl_linux(descriptor, command, value);
+
     private static SafeUnixHandle OpenPayloadFile(SafeUnixHandle directory, string name)
     {
         var flags = OperatingSystem.IsMacOS()
-            ? 0x00000100 | 0x01000000 | 0x00000004
+            ? 0x00000100 | 0x01000000 | MacNonBlocking
             : LinuxOpenFlags.NoFollow | LinuxOpenFlags.CloseOnExec | LinuxOpenFlags.NonBlocking;
         int descriptor;
         if (OperatingSystem.IsLinux())
@@ -1610,8 +1639,8 @@ internal sealed partial class UnixSecureRemovalBackend : ISecureRemovalBackend
         return RetryOnInterrupted(
             descriptor,
             static value => OperatingSystem.IsMacOS()
-                ? UnixNative.fcntl_duplicate_macos(value, 67, 0, 0, 0, 0, 0, 0, 0)
-                : UnixNative.fcntl_duplicate_linux(value, 1030, 0));
+                ? UnixNative.fcntl_with_value_macos(value, 67, 0, 0, 0, 0, 0, 0, 0)
+                : UnixNative.fcntl_linux(value, 1030, 0));
     }
 
     private static int FGetAttrListWithRetry(
@@ -1964,14 +1993,14 @@ internal sealed partial class UnixSecureRemovalBackend : ISecureRemovalBackend
         // F_DUPFD_CLOEXEC sets close-on-exec atomically with duplication. Plain
         // dup followed by F_SETFD would leave an inheritance race with exec.
         [DllImport("libc", EntryPoint = "fcntl", SetLastError = true)]
-        internal static extern int fcntl_duplicate_linux(int descriptor, int command, int minimum);
+        internal static extern int fcntl_linux(int descriptor, int command, int value);
 
         // Darwin ARM64 puts variadic arguments on the stack. Fill the remaining
-        // six integer argument registers so the minimum descriptor is stacked.
+        // six integer argument registers so fcntl's value is on the stack.
         [DllImport("libc", EntryPoint = "fcntl", SetLastError = true)]
-        internal static extern int fcntl_duplicate_macos(int descriptor, int command,
+        internal static extern int fcntl_with_value_macos(int descriptor, int command,
             nint padding2, nint padding3, nint padding4, nint padding5,
-            nint padding6, nint padding7, nint minimum);
+            nint padding6, nint padding7, nint value);
 
         [DllImport("libc", SetLastError = true)]
         internal static extern int close(int descriptor);

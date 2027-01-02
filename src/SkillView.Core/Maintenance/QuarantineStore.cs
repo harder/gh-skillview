@@ -154,10 +154,11 @@ internal sealed partial class QuarantineStore(string root, Logger logger, Action
                 validation.Errors.Select(error => error.Detail).Concat(validation.Warnings.Select(warning => warning.Detail))));
     }
 
-    private static string ContextFingerprint(InstalledSkill target, InventorySnapshot inventory, string? fixedId = null) => Hash(writer =>
+    private static string ContextFingerprint(InstalledSkill target, InventorySnapshot inventory, string? fixedId = null,
+        ScanRoot? omittedRoot = null) => Hash(writer =>
     {
         writer.Write(fixedId ?? target.InstallationId); writer.Write(target.Name); writer.Write(target.Scope.ToString());
-        foreach (var root in inventory.ConfiguredRoots.OrderBy(scan => scan.Path, StringComparer.Ordinal))
+        foreach (var root in inventory.ConfiguredRoots.Where(scan => scan != omittedRoot).OrderBy(scan => scan.Path, StringComparer.Ordinal))
         { writer.Write(Path.GetFullPath(root.Path)); writer.Write(root.Scope.ToString()); writer.Write(root.AgentHint ?? ""); writer.Write(root.Profile ?? ""); writer.Write(root.Context ?? ""); }
         foreach (var agent in target.Agents.OrderBy(agent => agent.Path, StringComparer.Ordinal))
         { writer.Write(agent.AgentId); writer.Write(Path.GetFullPath(agent.Path)); writer.Write(agent.IsSymlink); writer.Write(agent.Context ?? ""); writer.Write(agent.Profile ?? ""); }

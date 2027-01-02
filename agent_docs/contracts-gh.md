@@ -30,8 +30,15 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   GHSA-39wj-f2f4-978v fixes symlink-destination writes. The previously required
   2.97.0 command surface is retained; keep one `gh skill --help` smoke check,
   not per-flag probes. A prerelease is not evidence of a patched stable release.
-  Recommend 2.105.0; checksum-pinned current proof tools use that version.
-  The complete follow-up review is in [gh 2.105 compatibility](gh-2.105.0-compatibility.md).
+  Recommend 2.108.0. Checksum-pinned current proof tools use that version.
+  See [gh 2.108 compatibility](gh-2.108.0-compatibility.md).
+
+- gh 2.106 adds a quoted `metadata.github-repo-id` to remote installs and
+  checks it before updating. Local materialization lacks that field. Omit it
+  only from transient exact-update content comparison, retain it when rebuilding
+  recorded metadata, and verify it against the remote repository before
+  preparing a saved revision. Keep saved evidence comparison and raw hash inputs
+  stable. See [gh 2.107 compatibility](gh-2.107.0-compatibility.md).
 
 - Recorded-tree materialization requests use `gh api --cache 1h` only for full
   immutable tree/blob IDs. Keep mutable ref resolution uncached. Cache data is
@@ -39,12 +46,6 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   hash/size checks, capture bounds and all native publication/approval checks.
   Authentication and response-cache storage stay delegated to gh; do not export
   credentials, add retries or accept partial/mismatched cached content.
-
-- GitHub CLI 2.106 and later record `metadata.github-repo-id` in remote
-  installations. Resolve the recorded repository and verify its ID before
-  preparing an update, and preserve the ID when rebinding installer metadata.
-  Omit it only from transient content comparisons against a locally materialized
-  base. Keep the raw revalidation fingerprint and saved comparison hashes intact.
 
 - `GhSkillInstallService.BuildArgs` and `BuildListArgs` must place trusted
   flags before `--`, with repository and skill selectors after it. Search
@@ -79,8 +80,15 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   in `agent_docs/gh-2.103.1-compatibility.md`; install review output changes do
   not waive SkillView source/retention approval.
 
+- GitHub CLI 2.108 defaults new logins to expiring credentials and can delay
+  termination during a credential refresh. Keep child cancellation bounded and
+  retain the existing possibly-mutated outcome when a writer cannot be drained.
+  Remote skill installs can write several payloads before committing one batch
+  of lockfile entries. Retain exact placement and ownership observations before
+  launch and reconcile the actual payloads and owner records after an attempt.
+
 - `InstallAgentCatalog` tracks the full `gh skill install --help` `--agent`
-  list verified through `gh` 2.105.0 (48 entries; gh 2.97.0 replaced `windsurf`
+  list verified through `gh` 2.108.0 (49 entries; gh 2.106.1 adds `wp-studio`; gh 2.97.0 replaced `windsurf`
   with `devin` and added `grok`, cli/cli#13987 and cli/cli#13864; gh 2.99.0
   makes Pi's `PI_CODING_AGENT_DIR` override authoritative).
   `HomeRelativePath` is best-effort and
@@ -94,6 +102,10 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   inside a scrollable `View` (`ViewportSettingsFlags.HasVerticalScrollBar`) —
   don't revert to a fixed-row/fixed-height layout, the catalog is too long to
   fit on screen unscrolled.
+
+- An automatically detected WordPress Studio installation becomes a default
+  selection only with gh 2.106.1 or later. Explicit Studio installs require
+  the same version even when a custom directory supplies placement.
 
 - Install flows default to `--agent universal` (not blank) when the user
   hasn't explicitly checked any agent checkboxes — `InstallConfirmModal.

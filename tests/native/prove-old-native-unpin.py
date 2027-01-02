@@ -1,4 +1,4 @@
-"""Create schema 4 with exact frozen c919 native host; restart new native host.
+"""Create schema 4 with the dependency-serviced c919199 producer; restart current host.
 
 The pinned ownerless fixture is authored locally. No source fetch or auth is
 needed. Existing schema 1/2/3 producer evidence stays in prove-old-native-plans.
@@ -15,7 +15,7 @@ import tempfile
 import threading
 import time
 
-BASELINE = 'c919199a6861b9aaf9301e31c4b2945e098da799'
+BASELINE = 'cb881a6e33bb4c9453dc5c556a6127f04bc4f4c3'
 spec = importlib.util.spec_from_file_location('local_reimport_proof', Path(__file__).with_name('prove-local-reimport.py'))
 helpers = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(helpers)

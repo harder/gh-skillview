@@ -25,7 +25,7 @@ internal static class InstallAgentCatalog
         }
     }
 
-    // Mirrors `gh skill install --help`'s full `--agent` list (verified through gh 2.105.0).
+    // Mirrors `gh skill install --help`'s full `--agent` list (verified through gh 2.108.0).
     // Update this array when new agents are added to the gh skill ecosystem —
     // re-diff against `gh skill install --help` when bumping the gh minimum.
     internal static readonly ImmutableArray<Entry> Entries =
@@ -77,6 +77,7 @@ internal static class InstallAgentCatalog
         new("trae-cn", "Trae CN", "trae-cn"),
         new("universal", "Universal", "universal"),
         new("warp", "Warp", "warp"),
+        new("wp-studio", "WordPress Studio", "wp-studio"),
         new("zencoder", "Zencoder", "zencoder"),
     ];
 

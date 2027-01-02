@@ -25,6 +25,9 @@ or release verdict.
   (authentication/extension baseline) and
   [2.103.1 compatibility](gh-2.103.1-compatibility.md) (patch review).
 - [GitHub CLI 2.105.0 compatibility](gh-2.105.0-compatibility.md) (complete follow-up, authentication diagnostics and event-preview limits).
+- [GitHub CLI 2.106–2.107 compatibility](gh-2.107.0-compatibility.md) and
+  [2.108.0 compatibility](gh-2.108.0-compatibility.md) (repository identities,
+  WordPress Studio, and batched installs).
 
 Detailed subsystem invariants are indexed by the short root [AGENTS.md](../AGENTS.md).
 Active native proof tools and their tests live in [tests/native](../tests/native/README.md).

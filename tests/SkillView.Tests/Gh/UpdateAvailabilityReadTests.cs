@@ -136,8 +136,9 @@ public sealed class UpdateAvailabilityReadTests
             Root = _temporaryRoot;
             if (aliasedContext)
             {
+                var physicalRoot = Directory.CreateDirectory(Path.Combine(_temporaryRoot, "physical-context")).FullName;
                 Root = Path.Combine(_temporaryRoot, "context-alias");
-                Directory.CreateSymbolicLink(Root, _temporaryRoot);
+                Directory.CreateSymbolicLink(Root, physicalRoot);
             }
             var home = Path.Combine(Root, "home");
             Directory.CreateDirectory(home);

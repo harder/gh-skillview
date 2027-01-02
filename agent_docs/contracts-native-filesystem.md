@@ -164,6 +164,10 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
   also needs every directory's immediate-entry manifest because
   its ChangeTime alone may miss a later sibling edit. Staging cleanup retains the
   originally opened directory lease; never recapture a replacement by path.
+  Linux and macOS open potential files with O_NONBLOCK to avoid blocking on a FIFO.
+  Clear it only after the held descriptor passes regular-file validation and
+  before wrapping that descriptor in FileStream. .NET 11 tracks nonblocking
+  status for Unix handles, which changes how the stream handles seek and reads.
 
 - Maintenance backup evidence uses native held directories for every state-file
   create/enumeration. Pin existing excluded payload/root identities for the full
@@ -207,7 +211,7 @@ for related workflows and [AGENTS.md](../AGENTS.md) for repository-wide rules.
 
 - Every Unix descriptor duplication must atomically retain close-on-exec through
   `F_DUPFD_CLOEXEC`; never use plain `dup` followed by `F_SETFD`. Darwin ARM64
-  `fcntl` has two fixed arguments, so its minimum-fd variadic value belongs on
+  `fcntl` has two fixed arguments, so its variadic value belongs on
   the stack after six padded integer argument slots. Verify flags before stream
   or fdopendir admission and child-exec behavior, not just directory stream flags.
 

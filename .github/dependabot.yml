@@ -13,12 +13,12 @@ updates:
       - dependency-type: all
     assignees: [harder]
     open-pull-requests-limit: 10
-    # Keep the .NET 10 servicing family together; major migrations are deliberate.
+    # Keep the .NET 11 servicing family together; major migrations are deliberate.
     ignore:
       - dependency-name: "Microsoft.Extensions.*"
-        versions: [">=11.0.0"]
+        versions: [">=12.0.0"]
       - dependency-name: "Microsoft.Bcl.AsyncInterfaces"
-        versions: [">=11.0.0"]
+        versions: [">=12.0.0"]
       # MTP 2.x requires the three-argument TrackEvent API removed in 3.x.
       - dependency-name: "Microsoft.ApplicationInsights"
         versions: [">=3.0.0"]

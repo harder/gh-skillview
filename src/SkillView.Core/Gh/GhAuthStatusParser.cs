@@ -4,8 +4,8 @@ using System.Text.RegularExpressions;
 namespace SkillView.Gh;
 
 /// Pure parser for `gh auth status` text output. Separated from the subprocess
-/// service so tests feed fixtures directly. `gh auth status` has no `--json`
-/// mode as of gh 2.94.0 — text parsing is the only option.
+/// service so tests feed fixtures directly. The text command reports auth
+/// failures through its exit code, which the JSON mode does not do.
 public static partial class GhAuthStatusParser
 {
     // "✓ Logged in to github.com account foo (keyring)" (v2.58+)

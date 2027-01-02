@@ -74,10 +74,13 @@ public sealed class SharedAsyncOperationTests
 
         var waiter = shared.GetAsync(async cancellationToken =>
         {
+            // Cancellation invokes callbacks in reverse registration order.
+            // Run the throwing callback before the delay can schedule cleanup.
+            var delay = Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
             using var registration = cancellationToken.Register(() =>
                 throw new InvalidOperationException("callback failed"));
             started.TrySetResult();
-            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+            await delay;
             return 0;
         }, callerCancellation.Token);
 
