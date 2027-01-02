@@ -144,12 +144,11 @@ public static partial class CliDispatcher
 
     internal static string RenderVersionText(AppOptions options)
     {
-        var version = typeof(CliDispatcher).Assembly.GetName().Version;
-        var versionText = version is null
-            ? "0.0.0"
-            : version.Revision == 0
-                ? $"{version.Major}.{version.Minor}.{version.Build}"
-                : version.ToString();
+        var assembly = typeof(CliDispatcher).Assembly;
+        var version = assembly.GetName().Version;
+        var informationalVersion = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        var versionText = informationalVersion?.Split('+', 2)[0]
+            ?? (version is null ? "0.0.0" : version.Revision == 0 ? version.ToString(3) : version.ToString());
         var terminalGuiAssembly = typeof(Terminal.Gui.Views.Window).Assembly;
         var terminalGuiVersion = terminalGuiAssembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
             ?? terminalGuiAssembly.GetName().Version?.ToString() ?? "unknown";
